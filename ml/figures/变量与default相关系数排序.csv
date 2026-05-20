@@ -1,0 +1,39 @@
+﻿,default
+checking_balance_unknown,-0.32243570477771166
+months_loan_duration,0.2149266654418908
+checking_balance_ord,0.19778763631033047
+amount,0.1547386411015236
+credit_history_fully repaid,0.14476650603589644
+property_ord,-0.1426119733725259
+housing_own,-0.13458877572233155
+credit_history_fully repaid this bank,0.13444779843951554
+savings_balance_unknown,-0.12923771232590314
+employment_length_ord,-0.11600203637423148
+installment_plan_none,-0.11328516656015127
+purpose_radio/tv,-0.10692217131196405
+purpose_car (used),-0.0997907574299981
+purpose_car (new),0.09690047108093186
+housing_rent,0.09278544671300058
+age,-0.09112740931949911
+foreign_worker_bin,0.08207949878149644
+personal_status_single male,-0.08067680281606504
+personal_status_female,0.07549269735627634
+installment_rate,0.0724039372513305
+purpose_education,0.07008766440504616
+other_debtors_guarantor,-0.055039254037601966
+installment_plan_stores,0.0505232236863737
+existing_credits,-0.04573248933920639
+credit_history_repaid,0.043722349233807044
+purpose_retraining,-0.03928087850141742
+telephone_bin,-0.03646619017996346
+savings_balance_ord,-0.03387126557070999
+job_ord,0.03273500138098761
+purpose_others,0.028057520764226365
+purpose_furniture,0.020970599127568667
+purpose_repairs,0.020827522893021335
+personal_status_married male,-0.0196302966513584
+credit_history_delayed,0.012324564444108883
+purpose_domestic appliances,0.00801643450406469
+dependents,-0.0030148530833446012
+residence_history,0.0029671587541553004
+other_debtors_none,-0.0007513550934163664

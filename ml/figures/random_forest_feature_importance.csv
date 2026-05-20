@@ -1,0 +1,39 @@
+﻿variable,importance
+amount,0.11315953663799216
+checking_balance_ord,0.10450090123923328
+months_loan_duration,0.10162331329313627
+checking_balance_unknown,0.0860895640940376
+age,0.07852894533442398
+employment_length_ord,0.0507889825851787
+property_ord,0.04687129748357611
+savings_balance_ord,0.045700336419824704
+installment_rate,0.03748345742746488
+residence_history,0.03204995115585037
+installment_plan_none,0.02913553579398845
+job_ord,0.020905684698717997
+existing_credits,0.02013088080302174
+purpose_radio/tv,0.01887389544973674
+savings_balance_unknown,0.018774300463016272
+telephone_bin,0.01807044692184626
+housing_own,0.017957290460141415
+personal_status_single male,0.017777114242427658
+purpose_car (new),0.015337985840759755
+credit_history_repaid,0.015300339909834284
+personal_status_female,0.014532096960814485
+purpose_car (used),0.011033489581916587
+purpose_furniture,0.01096869862927899
+credit_history_delayed,0.010236095226331766
+dependents,0.009565125933165235
+housing_rent,0.008730396983851214
+other_debtors_guarantor,0.006836591766157101
+credit_history_fully repaid,0.006782898601183708
+purpose_education,0.00648441693335613
+other_debtors_none,0.005687111511002068
+credit_history_fully repaid this bank,0.005502356712517506
+personal_status_married male,0.004760198400378684
+foreign_worker_bin,0.0042203175673841695
+installment_plan_stores,0.0041450076252629595
+purpose_repairs,0.0012534570706556304
+purpose_others,0.00013432317638638322
+purpose_retraining,4.3333746497136275e-05
+purpose_domestic appliances,2.4323319651656893e-05

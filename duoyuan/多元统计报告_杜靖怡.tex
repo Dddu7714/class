@@ -1,0 +1,1941 @@
+
+% !TEX program = xelatex
+\documentclass[UTF8,zihao=5,a4paper]{ctexart}
+
+% 页面与字体设置：按课程模板接近设置（正文五号、1.5倍行距）
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Tinos} % Times New Roman 的开源兼容字体；如本机有 Times New Roman，可改为 Times New Roman
+% CJK 字体命令（\songti、\heiti、\fangsong）由 ctex 提供。
+
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{soul}
+\usepackage{graphicx}
+\usepackage{longtable,booktabs,array,multirow}
+\usepackage{calc}
+\usepackage{etoolbox}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{setspace}
+\usepackage{enumitem}
+\usepackage{fancyvrb}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage{bookmark}
+
+% Pandoc 表格/列表兼容定义
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\def\maxwidth{\ifdim\Gin@nat@width>\linewidth\linewidth\else\Gin@nat@width\fi}
+\def\maxheight{\ifdim\Gin@nat@height>0.9\textheight 0.9\textheight\else\Gin@nat@height\fi}
+\makeatother
+\setkeys{Gin}{width=\maxwidth,height=\maxheight,keepaspectratio}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+% 章节格式：节标题四号加黑，正文五号，1.5倍行距
+\ctexset{
+  section = {
+    format = {\zihao{4}\heiti\bfseries},
+    name = {},
+    number = \chinese{section}、,
+    aftername = {},
+    beforeskip = 1.0em,
+    afterskip = 0.8em
+  },
+  subsection = {
+    format = {\zihao{-4}\heiti\bfseries},
+    beforeskip = 0.8em,
+    afterskip = 0.5em
+  },
+  subsubsection = {
+    format = {\zihao{5}\heiti\bfseries},
+    beforeskip = 0.5em,
+    afterskip = 0.3em
+  }
+}
+\setcounter{secnumdepth}{3}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0pt}
+\renewcommand{\arraystretch}{1.15}
+\captionsetup{font={small},labelfont=bf}
+\sloppy
+\pagestyle{plain}
+
+\begin{document}
+\zihao{5}\songti\setstretch{1.5}
+\begin{center}
+{\zihao{2}\heiti\bfseries 基于网页访问行为的用户购买意向判别与关键影响因素分析}\\[0.8em]
+{\zihao{4}\songti 杜靖怡（2025312097）}\\[0.3em]
+{\zihao{5}\songti 吉林大学数学学院}
+\end{center}
+
+{\fangsong\zihao{5}\noindent\textbf{摘要:}本文以低碳发展背景下省域碳排放差异及其影响因素为研究对象，选取2015---2021年我国30个省份的经济发展、人口规模、城镇化水平、能源消费、产业结构、居民消费、森林覆盖率、碳排放强度和碳排放量等指标，构建包含176个有效样本的面板型数据集。首先利用描述性统计和相关性分析考察碳排放量、碳排放强度及各解释变量的分布特征，发现各省碳排放量整体存在上升趋势，而碳排放强度总体呈下降趋势。其次采用K-means聚类方法对省份进行综合分类，并结合主成分二维展示分析区域差异。进一步地，针对变量之间存在多重共线性的问题，分别建立多元线性回归、选变量模型、岭回归、LASSO回归、弹性网回归、主成分回归和扩展STIRPAT模型，并通过交叉验证比较模型效果。结果表明，碳排放强度、能源消费总量和地区生产总值是影响碳排放量的重要因素，LASSO模型筛选出的关键变量与相关性分析和逐步回归结论基本一致；聚类分析则将省份划分为发达地区和一般发展或资源能源依赖型地区两类。研究说明，多元统计分析方法能够从变量降维、区域分类和影响因素识别等方面为省域低碳发展和差异化减排政策提供统计依据。\par}
+\vspace{0.5em}
+{\fangsong\zihao{5}\noindent\textbf{关键词:}碳排放；多元统计分析；聚类分析；主成分分析；LASSO回归\par}
+\vspace{1em}
+\section{引言}\label{ux5f15ux8a00}
+
+\subsection{研究背景}\label{ux7814ux7a76ux80ccux666f}
+
+随着全球气候变化风险不断加剧，温室气体排放及其驱动机制已成为国际社会和各国政府共同关注的核心问题。IPCC\textsuperscript{{[}1{]}}指出，能源消费、产业结构和土地利用等人类活动是影响气候系统变化的重要来源。对于中国而言，工业化和城镇化进程在推动经济快速增长的同时，也带来了能源消费规模扩大和二氧化碳排放增加的问题。Kaya和Yokobori\textsuperscript{{[}2{]}}提出的分解思想表明，碳排放可以从人口、经济发展、能源强度和能源结构等方面进行解释，这为从多指标角度研究碳排放问题提供了基本框架。
+
+我国地域广阔，各省份在资源禀赋、产业结构、人口规模、能源消费方式和经济发展阶段方面差异明显，因而碳排放量及碳排放强度也呈现出较强的区域异质性。省级碳排放数据的可获得性为开展区域比较研究提供了基础。Shan等\textsuperscript{{[}3{]}}构建了中国1997---2015年省级二氧化碳排放清单，Shan等\textsuperscript{{[}4{]}}进一步更新了2016---2017年中国及30个省份的排放清单。这类研究说明，省域层面的碳排放核算不仅能够反映排放总量差异，也能够为识别不同地区的减排重点提供数据基础。
+
+从影响因素研究角度看，碳排放量并不是由单一变量决定的，而是人口、经济、产业、能源、技术和生态环境等多种因素共同作用的结果。Ehrlich和Holdren\textsuperscript{{[}5{]}}提出的IPAT恒等式强调环境影响与人口规模、富裕程度和技术水平之间的联系；York等\textsuperscript{{[}6{]}}在此基础上提出STIRPAT随机模型，使环境压力影响因素分析能够通过回归模型进行估计。本文后续引入扩展STIRPAT模型，正是为了从人口规模、富裕程度、碳排放强度、产业结构、能源结构和城镇化水平等方面解释省域碳排放差异。
+
+多元统计分析适合处理多个变量相互关联、多个样本对象同时比较的复杂问题。高惠璇\textsuperscript{{[}7{]}}指出，多元统计方法能够在多个指标共同存在的条件下揭示样本间差异和变量间结构关系。何晓群和刘文卿\textsuperscript{{[}8{]}}对多元回归分析、变量选择和模型诊断作了系统阐述，为本文建立碳排放影响因素模型提供了方法依据。在本文数据中，多个经济社会指标之间存在明显相关关系，若仅依赖简单一元分析，容易忽视变量之间的综合作用，因此有必要采用多元统计方法进行整体分析。
+
+具体而言，主成分分析可以在保留主要信息的同时实现变量降维，Jolliffe\textsuperscript{{[}9{]}}对主成分分析的理论和应用进行了系统总结；K-means聚类方法最早由MacQueen{[}\textsuperscript{10}{]}提出，适用于根据多维特征对样本进行无监督分类，Rousseeuw{[}\textsuperscript{11}{]}提出的轮廓系数可用于评价聚类结果的合理性；当解释变量存在多重共线性时，Hoerl和Kennard\textsuperscript{{[}12{]}}提出的岭回归可以稳定回归系数，Tibshirani{[}\textsuperscript{13}{]}提出的LASSO方法能够实现变量压缩和变量选择，Zou和Hastie{[}\textsuperscript{14}{]}提出的弹性网进一步结合了岭回归和LASSO的优点。因此，将聚类分析、主成分分析、回归分析和变量选择方法结合起来，有助于从区域分类、变量结构和影响因素识别三个层面研究碳排放问题。
+
+基于上述背景，本文在国家统计年鉴和省级统计年鉴数据的基础上，结合中国碳核算数据库提供的省级二氧化碳排放数据，选取2015---2021年我国省域碳排放相关指标进行多元统计分析，描述性统计用于把握数据基本特征，聚类分析用于刻画省份综合类型，主成分分析用于揭示变量结构，正则化回归和STIRPAT模型用于识别关键影响因素。
+
+\subsection{问题提出}\label{ux95eeux9898ux63d0ux51fa}
+
+在低碳转型背景下，仅判断碳排放量是否上升已不能满足研究需要。更重要的问题在于：不同省份的碳排放特征是否存在可识别的类型差异？哪些经济社会指标与碳排放量联系最为紧密？在多个解释变量相互相关的情况下，普通回归模型是否稳定？这些问题均具有明显的多变量特征，需要借助多元统计分析方法进行综合研究。
+
+从数据结构看，本文所用数据同时具有横截面和时间维度，变量既包括经济规模指标，也包括人口、产业、能源、消费和生态环境指标。各指标之间并非相互独立，若忽略这种相关结构，直接解释单个变量的回归系数，容易出现系数符号不稳定、显著性下降或经济含义偏离常识等问题。因此，本文需要在描述性统计的基础上进一步开展相关性分析、聚类分析、主成分分析和正则化回归分析。
+
+本文的研究目的是利用多元统计分析方法形成较完整的分析框架：先通过描述性统计和相关性分析认识变量关系，再通过K-means聚类揭示省域差异，随后利用主成分分析和正则化回归处理变量冗余与多重共线性问题，最后结合模型结果讨论碳排放量的主要影响因素。
+
+\section{数据介绍}\label{ux6570ux636eux4ecbux7ecd}
+
+\subsection{变量选取}\label{ux53d8ux91cfux9009ux53d6}
+
+首先，确定空间范围为全国34个一级行政区，考虑到数据获取的难易程度，故去除香港、澳门特别行政区，去除台湾省、新疆维吾尔自治区，对余下30个一级行政区进行分析。其次，确定时间范围为2015年至2021年，共七年。
+
+本文主要研究的是碳排放量的预测与研究，查找相关文献及政策解读，最终确定因变量为碳排放量，自变量共13个分别是人均GDP，人口数量，城镇化率，能源消费总量，能源消费中的煤炭占比、其他能源占比，第一、二、三产业产值占地区总产值的比重，人均消费支出，森林覆盖率，总GDP，碳排放强度。由于回归模型对指标的共线性较为敏感，故去除能源消费中的其他能源占比，第一、三产业产值占比这3个指标，即在后续分析中，自变量的个数为10。
+
+表1符号说明
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.1930}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3702}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.4368}}@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{符号} & \textbf{说明} & \textbf{单位} \\
+\includegraphics[scale=0.5]{figures/image1.png} & 人均GDP & 元 \\
+\includegraphics[scale=0.5]{figures/image2.png} & 人口数量 & 万人 \\
+\includegraphics[scale=0.5]{figures/image3.png} & 城镇化率 & \% \\
+\includegraphics[scale=0.5]{figures/image4.png} & 能源消费总量 & 万吨煤 \\
+\includegraphics[scale=0.5]{figures/image5.png} & 煤炭占比 & \% \\
+\includegraphics[scale=0.5]{figures/image6.png} & 第二产业占比 & \% \\
+\includegraphics[scale=0.5]{figures/image7.png} & 人均消费支出 & 元 \\
+\includegraphics[scale=0.5]{figures/image8.png} & 森林覆盖率 & \% \\
+\includegraphics[scale=0.5]{figures/image9.png} & 总GDP & 万亿元 \\
+\includegraphics[scale=0.5]{figures/image10.png} & 碳排放强度 &
+百吨标准煤/亿元 \\
+\includegraphics[scale=0.5]{figures/image11.png} & 碳排放量 & 百万吨 \\
+\end{longtable}
+
+变量的符号说明见表1，各指标具体含义如下：
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi})}
+\item
+  人均GDP：各省每年的人均GDP，单位为元；
+\item
+  人口数量：指一定时点、一定地区范围内的有生命的个人总和。年度统计的年末人口数指每年12月31日24时的人口数，单位为万人；
+\item
+  城镇化率：城镇人口是指居住在城镇范围内的全部人口，乡村人口是除上述人口以外的全部人，年末城镇人口比重作为城镇化率，单位为\%；
+\item
+  能源消费总量：指一定地域内，国民经济各行业和居民家庭在一定时间消费的各种能源的总和，包括煤炭、石油、天然气和一次电力及其他能源，单位为万吨煤；
+\item
+  煤炭占比：指煤炭消费量占能源消费总量的比重，单位为\%；
+\item
+  第二产业占比：根据《国民经济行业分类》，第二产业是指采矿业(不含开采辅助活动)﹐制造业（不含金属制品、机械和设备修理业)﹐电力、热力、燃气及水生产和供应业，建筑业。第二产业的产值占地区总产值的比重可代表产业结构，单位为\%；
+\item
+  人均消费支出：消费性支出指用户用于满足家庭日常生活消费需要的全部支出，包括用于消费品的支出和用于服务性消费的支出，单位为元；
+\item
+  森林覆盖率：以行政区域为单位的森林面积占区域土地总面积的百分比，单位为\%；
+\item
+  总GDP：地区生产总值是指本地区所有常住单位在一定时期内生产活动的最终成果。地区生产总值等于各产业增加值之和，单位为万亿元；
+\item
+  碳排放强度：即单位GDP能源耗量，碳强度指标是随着技术进步和经济增长而下降的。单位为百吨标准煤/亿元；
+\item
+  碳排放量：中国碳核算数据库（CEADs）按照表观排放核算法，得到中国省级表观二氧化碳排放清单，单位为百万吨。
+\end{enumerate}
+
+\subsection{数据来源}\label{ux6570ux636eux6765ux6e90}
+
+城镇化率、森林覆盖率、地区总生产总值的数据均来自《中国统计年鉴》，人口数量、能源消费总量、煤炭占比、第二产业占比、人均消费支出均自各省统计年鉴收集汇总，碳排放量数据来自中国碳核算数据库的中国省级二氧化碳排放清单(表观排放核算法）。另外，人均GDP和碳排放强度通过所获数据计算得到。最终得到30个省2015年至2021年的相关指标数据。
+
+由于广东、贵州、黑龙江的能源消费总量和煤炭占比数据无法获取，其他部分省的2021年数据无从查询，故去除含有缺失指标的样本点共34个，以下对碳排放量影响因素及预测的研究使用指标数据集中的176个样本点，显然，不存在缺失、重复数据，部分数据见表2。
+
+表2部分数据
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 24\tabcolsep) * \real{0.0563}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 24\tabcolsep) * \real{0.0563}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 24\tabcolsep) * \real{0.0807}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 24\tabcolsep) * \real{0.0807}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 24\tabcolsep) * \real{0.0685}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 24\tabcolsep) * \real{0.1051}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 24\tabcolsep) * \real{0.0684}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 24\tabcolsep) * \real{0.0684}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 24\tabcolsep) * \real{0.0928}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 24\tabcolsep) * \real{0.0810}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 24\tabcolsep) * \real{0.0684}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 24\tabcolsep) * \real{0.0928}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 24\tabcolsep) * \real{0.0805}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{年\\
+份}\strut
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{省\\
+份}\strut
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{人均\\
+GDP}\strut
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{人\\
+口}\strut
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{城镇\\
+化率}\strut
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{能源\\
+消费}\strut
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{煤炭\\
+占比}\strut
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{第二\\
+产业}\strut
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{人均消\\
+费支出}\strut
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{森林\\
+覆盖率}\strut
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{总\\
+GDP}\strut
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{碳排放\\
+强度}\strut
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{碳排\\
+放量}\strut
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+2021 & 河北 & 54172 & 78885 & 61.14 & 31036.73 & 88.83 & 40.51 & 19953.6
+& 26.78 & 4.273 & 135.575 & 579.4 \\
+2021 & 山西 & 64821 & 36863 & 63.42 & 18785.02 & 30.99 & 49.64 & 17191.2
+& 20.50 & 2.389 & 878.759 & 2099.8 \\
+2021 & 辽宁 & 65026 & 44797 & 72.81 & 24930.83 & 52.30 & 39.43 & 23830.8
+& 39.24 & 2.913 & 223.039 & 649.7 \\
+2021 & 吉林 & 55450 & 25158 & 63.37 & 7287.60 & 66.50 & 36.03 & 19604.6
+& 41.49 & 1.395 & 136.833 & 190.9 \\
+2021 & 福建 & 116939 & 44352 & 69.69 & 15157.51 & 47.70 & 46.85 &
+28440.1 & 66.80 & 5.186 & 60.646 & 314.5 \\
+2021 & 江西 & 65560 & 47847 & 61.46 & 10345.50 & 59.58 & 44.51 & 20289.9
+& 61.16 & 3.137 & 60.327 & 189.2 \\
+2021 & 山东 & 81727 & 107712 & 63.94 & 44611.11 & 63.01 & 39.94 &
+22820.9 & 17.51 & 8.803 & 143.994 & 1267.6 \\
+2021 & 河南 & 59410 & 104679 & 56.45 & 22343.00 & 76.40 & 41.32 &
+18391.3 & 24.14 & 6.219 & 76.338 & 474.7 \\
+\end{longtable}
+
+\section{描述性统计分析}\label{ux63cfux8ff0ux6027ux7edfux8ba1ux5206ux6790}
+
+\subsection{碳排放量趋势}\label{ux78b3ux6392ux653eux91cfux8d8bux52bf}
+
+我国在2004年左右超过了美国成为世界最大的二氧化碳排放国，在2014年成为世界第一大排放经济体后，二氧化碳排放问题愈加凸显。近几年来持续保持了较高的经济增长率，工业、建筑和交通等领域的扩张对能源需求的增加以及相关碳排放的释放都做出了贡献。另外，城市化进程在过去十年中取得了显著进展，工业活动扩张，伴随着更多的基础设施建设和产业发展，对煤炭等传统能源的需求上升，使碳排放总量增加迅速。
+
+通过时序图，将2015年至2021年部分省份的碳排放量随时间变化可视化。由于不同省份之间区别较大，故分为2组。可知由于经济的快速发展，碳排放量整体呈现缓慢上升的趋势，具体见图1-1和图1-2。其中山东省的碳排放量最高，常年位居第一。
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\includegraphics[width=2.91244in,height=2.24409in]{figures/image12.jpeg}
+
+图 1-1 七个省份碳排放量时序图
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\includegraphics[width=2.91181in,height=2.24375in]{figures/image13.jpeg}
+
+图 1-2 八个省份碳排放量时序图
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\end{longtable}
+
+\subsection{碳排放强度趋势}\label{ux78b3ux6392ux653eux5f3aux5ea6ux8d8bux52bf}
+
+低碳和双碳背景下，我国政府出台了一系列旨在减少碳排放的政策和措施，如节能减排政策、推动清洁能源发展等。这些政策的实施为各省份降低碳排放提供了政策支持和指导。此外，技术创新和能源结构的调整，有助于减少碳排放强度，促进可持续发展。
+
+由图2-1和图2-2，显然可以看出，各省的碳排放强度下降趋势明显，表明我国政府在应对气候变化和推动可持续发展方面的努力和成就。
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\includegraphics[width=3in,height=2.24375in]{figures/image14.jpeg}
+
+图 2-1 七个省份碳排放强度时序图
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\includegraphics[width=3.00062in,height=2.24409in]{figures/image15.jpeg}
+
+图2-2八个省份碳排放强度时序图
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\end{longtable}
+
+\subsection{指标相关性探索}\label{ux6307ux6807ux76f8ux5173ux6027ux63a2ux7d22}
+
+考虑连续型随机变量之间的关系时，相关系数定义为
+
+\[\rho(X,Y)=\frac{E[(X-EX)(Y-EY)]}{\sqrt{\operatorname{Var}(X)}\sqrt{\operatorname{Var}(Y)}},\]
+
+又称Pearson相关系数，代表的是线性相关性。对于给定样本$(X_i,Y_i),i=1,2,\ldots,n$定义样本相关系数为
+
+\[r=\frac{\sum_{i=1}^{n}(X_i-\bar X)(Y_i-\bar Y)}{\sqrt{\sum_{i=1}^{n}(X_i-\bar X)^2\sum_{i=1}^{n}(Y_i-\bar Y)^2}}.\]
+
+在RStudio中，若$X$是一个仅包含数值型列的数据框，则\texttt{cor(x)}函数可计算样本相关系数矩阵，使用\texttt{corrgram()}函数可以绘制相关系数矩阵的图形，用颜色和阴影浓度代表相关系数的正负和绝对值大小，蓝色代表正相关，粉色代表负相关，用饼图中阴影部分大小代表相关系数绝对值大小，图
+3 十一个变量间的相关系数矩阵图形图 3即为变量相关性的可视化图像。
+
+\includegraphics[width=4.01596in,height=2.91339in]{figures/image25.jpeg}
+
+图 3 十一个变量间的相关系数矩阵图形
+
+相关系数$r$是总体相关系数$\rho$的估计，
+
+\[H_0:\rho=0\leftrightarrow H_1:\rho\neq0.\]
+
+当$H_0$成立时，$t$服从$t(n-2)$分布，检验统计量为
+
+\[t=\frac{r\sqrt{n-2}}{\sqrt{1-r^2}}.\]
+
+在RStudio中，可以用\texttt{cor.test(x,y)}计算检验，在图
+4中，三个星号代表显著性水平小于$0.001$，两个星号表示小于$0.01$，一个星号表示小于$0.05$，则10个自变量中，人均GDP和城镇化率与碳排放量的相关性不显著，且自变量之间存在明显的相关性，这不符合常识，且不利于回归模型的建立，后续可以考虑使用岭回归、主成分分析等回归模型以减小多重共线性对回归预测的影响。
+
+\includegraphics[width=4.67061in,height=3.46457in]{figures/image38.jpeg}
+
+图 4 十一个变量的散点图及直方图
+
+\section{聚类分析}\label{ux805aux7c7bux5206ux6790}
+
+\subsection{K-means聚类原理}\label{meansux805aux7c7bux539fux7406}
+
+聚类分析是一种无监督学习方法，其目的在于根据样本之间的相似程度，将样本划分为若干个类别，使得同一类别内部的样本尽可能相似，而不同类别之间的样本尽可能差异较大。
+
+本文采用$K$-means聚类方法，该方法的基本思想是：预先给定聚类数$K$，将样本划分为$K$个类别，并使每个样本到其所属类别中心的距离平方和最小。设共有$n$个样本，每个样本为$p$维向量$x_i=(x_{i1},x_{i2},\ldots,x_{ip})$，将其划分为$K$个类别$C_1,C_2,\ldots,C_K$，第$k$类的聚类中心为$\mu_k$，则$K$-means聚类的目标函数为：
+
+\[\min\sum_{k=1}^{K}\sum_{x_i\in C_k}\|x_i-\mu_k\|^2,\]
+
+其中，$\|x_i-\mu_k\|^2$表示样本$x_i$到第$k$类中心$\mu_k$的欧氏距离平方。该目标函数反映的是组内平方和，组内平方和越小，说明同一类别内部样本越集中，聚类效果越好。对于给定的类别$C_k$，其聚类中心可表示为：
+
+\[\mu_k=\frac{1}{|C_k|}\sum_{x_i\in C_k}x_i.\]
+
+$K$-means聚类的一般步骤如下：
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi})}
+\item
+  给定聚类数$K$，随机选取$K$个初始聚类中心；
+\item
+  计算每个样本到各聚类中心的距离，并将样本划分到距离最近的类别中；
+\item
+  根据每一类中已有的样本，重新计算该类的聚类中心；
+\item
+  重复第二步和第三步，直到聚类中心基本不再变化，或达到设定的迭代次数。
+\end{enumerate}
+
+在确定聚类数$K$时，使用肘部法和轮廓系数法。肘部法通过比较不同$K$值下的组内平方和变化趋势来选择聚类数。当$K$增加时，组内平方和通常会下降，但当下降幅度开始明显变缓时，对应的$K$值可以作为较合理的聚类数。轮廓系数则同时考虑样本的类内紧密程度和类间分离程度。设$a(i)$为样本$i$与同类其他样本之间的平均距离，$b(i)$为样本$i$与最近其他类别样本之间的平均距离，则样本$i$的轮廓系数可写为：
+
+\[s(i)=\frac{b(i)-a(i)}{\max\{a(i),b(i)\}},\]
+
+轮廓系数越大，说明样本的类内相似性越高、类间分离程度越好。
+
+\subsection{省份的聚类分析}\label{ux7701ux4efdux7684ux805aux7c7bux5206ux6790}
+
+在本文中，每一个省份可以看作一个样本，样本的特征由人均GDP、人口、城镇化率、能源消费、煤炭占比、第二产业、人均消费支出、森林覆盖率、总GDP、碳排放强度、碳排放量共同构成。通过聚类分析，可以从多维指标角度识别不同省份在经济发展、能源消费结构、产业结构和碳排放水平上的综合差异。
+
+由于所用指标的量纲差异较大，例如人均GDP的单位为元，人口单位为万人，碳排放量单位为百万吨，若直接使用原始数据进行聚类，数值范围较大的变量会对距离计算产生过大影响。因此，在进行$K$-means聚类前，先对各指标进行标准化处理，各指标均转化为均值为$0$、标准差为$1$的变量，从而避免不同量纲对聚类结果造成干扰。在标准化数据的基础上，分别设定不同的\(K\)值进行\(K\)-means聚类，并计算组内平方和\(SSE\)和轮廓系数。
+
+\includegraphics[width=4.25223in,height=2.83465in]{figures/image74.png}
+
+图 5 肘部法则图
+
+由图
+5可知，随着聚类数\(K\)的增加，组内平方和\(SSE\)持续下降。当\includegraphics[scale=0.5]{figures/image75.png}时，\includegraphics[scale=0.5]{figures/image76.png}约为\includegraphics[scale=0.5]{figures/image77.png}；当\includegraphics[scale=0.5]{figures/image78.png}时，\includegraphics[scale=0.5]{figures/image79.png}下降到\includegraphics[scale=0.5]{figures/image80.png}。之后随着\includegraphics[scale=0.5]{figures/image81.png}继续增加，\includegraphics[scale=0.5]{figures/image82.png}仍然下降，但下降幅度总体趋缓。由于肘部法图中没有特别明显的单一拐点，仅凭\includegraphics[scale=0.5]{figures/image83.png}难以确定最优聚类数，因此需要进一步结合轮廓系数进行判断。
+
+\includegraphics[width=4.25222in,height=2.83465in]{figures/image84.png}
+
+图 6 不同K值下的轮廓系数
+
+从图
+6可以看出，当\includegraphics[scale=0.5]{figures/image85.png}时，轮廓系数最高，为\includegraphics[scale=0.5]{figures/image86.png}；当\includegraphics[scale=0.5]{figures/image87.png}时，轮廓系数下降为\includegraphics[scale=0.5]{figures/image88.png}；当\includegraphics[scale=0.5]{figures/image89.png}时，轮廓系数为\includegraphics[scale=0.5]{figures/image90.png}；当\includegraphics[scale=0.5]{figures/image91.png}至\includegraphics[scale=0.5]{figures/image92.png}时，轮廓系数整体低于\includegraphics[scale=0.5]{figures/image93.png}.时的结果。因此，综合肘部法、轮廓系数以及结果解释的简洁性，本文最终选择\includegraphics[scale=0.5]{figures/image94.png}，即将各省份划分为两类。
+
+根据最终聚类结果，各省份被划分为两类，见表
+3。第一类地区包括上海、北京、天津、江苏和浙江，共5个地区；第二类地区包括云南、内蒙古、吉林、四川、宁夏、安徽、山东、山西、广西、新疆、江西、河北、河南、海南、湖北、湖南、甘肃、福建、辽宁、重庆、陕西和青海，共22个地区。
+
+表 3 省份聚类结果
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.1536}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.2048}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.6416}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{类别}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{地区数量}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{包含地区}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+第1类地区 & 5 & 上海、北京、天津、江苏、浙江 \\
+第2类地区 & 22 &
+云南、内蒙古、吉林、四川、宁夏、安徽、山东、山西、广西、新疆、江西、河北、河南、海南、湖北、湖南、甘肃、福建、辽宁、重庆、陕西、青海 \\
+\end{longtable}
+
+为了更直观地展示聚类结果，本文进一步采用主成分分析将标准化后的多维指标降至二维平面，并绘制前两个主成分得分图，如图
+7所示。图中横轴为第一主成分\(PC1\)，纵轴为第二主成分\(PC2\)，不同颜色和形状表示不同聚类类别。
+
+\includegraphics[width=5.76806in,height=4.32639in]{figures/image95.png}
+
+图 7 聚类结果二维展示
+
+从\(PCA\)二维散点图可以看出，第1类地区主要分布在\(PC1\)轴的正向区域，包括上海、北京、天津、江苏和浙江。这些地区大多属于经济发展水平较高、城镇化水平较高、消费水平较高的直辖市或东部沿海省份，具有较强的经济集聚特征。它们在人均GDP、总GDP、城镇化率、人均消费支出等综合指标上与其他省份存在明显差异，因此被划分为同一类。
+
+第2类地区数量较多，包含中西部省份、东北地区省份以及部分能源消费和碳排放规模较大的省份。这一类内部差异相对较大，例如山东、河北、山西等省份具有较高的能源消费和碳排放特征，而海南、青海、宁夏等地区在经济总量、人口规模或产业结构方面又与其存在差异。但从整体综合指标来看，它们与第1类地区相比，在经济发展水平、城镇化程度、人均消费支出等方面具有一定差距，因此被归为第二类。
+
+值得注意的是，山东虽然在碳排放量上处于较高水平，但仍被划分在第2类，而不是与上海、北京、天津、江苏、浙江划为同一类。这说明本文的聚类结果并不是单纯按照碳排放量大小排序，而是综合考虑经济发展、人口规模、能源结构、产业结构和碳排放水平等多个指标后的结果。也就是说，\(K\)-means聚类反映的是省份之间的综合相似性，而非某一个单独指标的高低。
+
+\section{碳排放量的影响因素分析}\label{ux78b3ux6392ux653eux91cfux7684ux5f71ux54cdux56e0ux7d20ux5206ux6790}
+
+\subsection{回归建模}\label{ux56deux5f52ux5efaux6a21}
+
+在查阅文献以及指标相关性探索中，10个自变量对碳排放量均有一定的影响，于是本文共选择7个回归模型，分别进行拟合，结合各自变量的系数分析其对碳排放量的影响，并使用三折交叉验证计算得到$R^2,MSE,RMSE,MAE$这四个指标，以评价模型性能的优劣。
+
+首先，介绍K折交叉验证的原理，步骤如下：
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi})}
+\item
+  将原始数据集划分为相等的K部分（``折''）
+\item
+  将第1部分作为测试集，其余作为训练集
+\item
+  训练模型，计算模型在测试集上的预测值
+\item
+  每次用不同的部分作为测试集，重复步骤2和3,K次，得到原始数据集对应的预测值
+\item
+  计算评价指标的值
+\end{enumerate}
+
+接着，以下为模型性能的各评价指标的计算公式。$R^2$即拟合优度，用于检验回归方程对样本观测值的拟合程度：
+
+\[R^2=1-\frac{\sum_{i=1}^{n}(y_i-\hat y_i)^2}{\sum_{i=1}^{n}(y_i-\bar y)^2},\]
+
+$MSE$即均方误差，表示每个观测值的预测值与实际值之差的平方求和的平均值：
+
+\[MSE=\frac{1}{n}\sum_{i=1}^{n}(y_i-\hat y_i)^2,\]
+
+$RMSE$即均方根误差，它表示预测值和观测值之间差异（称为残差）的样本标准差：
+
+\[RMSE=\sqrt{\frac{1}{n}\sum_{i=1}^{n}(y_i-\hat y_i)^2},\]
+
+$MAE$即平均绝对值误差，它表示预测值和观测值之间绝对误差的平均值：
+
+\[MAE=\frac{1}{n}\sum_{i=1}^{n}|y_i-\hat y_i|.\]
+
+最后，在多元统计分析中，由于涉及多个自变量，且自变量的单位往往不同，给利用回归方程进行结构分析带来一定困难；由于多元回归涉及的数据量很大，可能因为舍入误差而导致计算结果不理想。尽管计算机能使数据保留更多位的小数，但舍入误差肯定还会出现。因此，对原始数据进行一些处理，尽量避免大的误差是有实际意义的。故在后续进行回归分析时，都使用标准化后的数据。样本数据的标准化公式为
+
+\[x_i^*=\frac{x_i-\bar x}{s_x},\qquad y_i^*=\frac{y_i-\bar y}{s_y}\]
+
+式中$s_x$和$s_y$分别为自变量$x$的样本标准差和因变量$y$的样本标准差。
+
+\subsection{多元线性回归}\label{ux591aux5143ux7ebfux6027ux56deux5f52}
+
+\subsubsection{普通最小二乘原理}\label{ux666eux901aux6700ux5c0fux4e8cux4e58ux539fux7406}
+
+设随机变量$Y$与一般变量$(x_1,x_2,\ldots,x_p)$的线性回归模型为：
+
+\[Y=\beta_0+\beta_1x_1+\cdots+\beta_px_p+\varepsilon,\]
+
+可用$Y=X\beta+\varepsilon$来表示上式，多元线性回归方程未知参数的估计与一元线性回归方程的参数估计原理相同，仍然可以采用最小二乘估计，即寻找参数$\beta$的估计值$\hat\beta$，使离差平方和
+
+\[Q(\beta)=\sum_{i=1}^{n}(y_i-\hat y_i)^2\]
+
+达到极小，求出的$\hat\beta$就称为回归参数$\beta$的最小二乘估计。由于$Q(\beta)$是关于$\beta$的非负二次函数，因而他的最小值总是存在的。根据微积分中求极值的原理，得出用矩阵形式表示的正规方程组：
+
+\[X^{\top}X\hat\beta=X^{\top}Y,\]
+
+当$X^{\top}X$存在时，即得到回归参数的最小二乘估计为：
+
+\[\hat\beta=(X^{\top}X)^{-1}X^{\top}Y,\]
+
+称$\hat Y=X\hat\beta$为经验回归方程。
+
+\subsubsection{离群点检测}\label{ux79bbux7fa4ux70b9ux68c0ux6d4b}
+
+数据时常包含一些异常的或极端的观测值，这些观测值与其他数据远远分开，可能引起较大的残差，极大地影响回归拟合的效果。在一元回归的情况下，用散点图或残差图就可以方便地识别出异常值，而在多元回归的情况下，用简单画图法识别异常值就很困难，需要更有效的方法。
+
+多元线性回归的杠杆值$h_{ii}$表示自变量的第$i$次观测值与自变量平均值之间距离的远近。根据式$h_{ii}=x_i^{\top}(X^{\top}X)^{-1}x_i$，其中$h_{ii}$为帽子矩阵中对角线的第$i$个元素，称为第$i$个观测值的杠杆值，把杠杆值3样本点称为强影响点，并引入库克距离，来判断但是强影响点是否为$y$值的异常值点，计算公式为
+
+\[D_i=\frac{\sum_{j=1}^{n}(\hat y_j-\hat y_{j(i)})^2}{p\,MSE}.\]
+
+先使用所有样本进行多元线性回归，然后使用\texttt{cooks.distance()}函数，计算库克距离，本文认为若某个观测值的库克距离比平均距离大4倍，就认为此点为离群点。由图
+8可视化结果显示，共有10个异常值，于是将这10个样本点删去，后续其他回归模型的拟合都将使用余下的166个样本。
+
+\includegraphics[width=4.55891in,height=3.26772in]{figures/image137.jpeg}
+
+图 8 离群点检测
+
+\subsubsection{多元线性回归}\label{ux591aux5143ux7ebfux6027ux56deux5f52-1}
+
+将数据集的碳排放量作为因变量，使用R中的\texttt{lm()}函数与10个自变量进行多元线性回归，并输出模型的结果，见表
+4。
+
+表 4 多元线性回归系数
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1398}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2597}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2210}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2397}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1398}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Estimate}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{t-value}
+\end{minipage} &
+\multicolumn{2}{>{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.3795} + 2\tabcolsep}@{}}{%
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Pr(\textgreater\textbar t\textbar)}
+\end{minipage}} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+x1 & 1.11E-01 & 1.319 & 0.189159 & \\
+x2 & 1.96E-02 & 0.832 & 0.406841 & \\
+x3 & 2.90E-01 & 4.516 & 1.24E-05 & *** \\
+x4 & 5.50E-01 & 13.052 & \textless2e-16 & *** \\
+x5 & -1.22E-01 & -3.549 & 0.000512 & *** \\
+x6 & -3.50E-02 & -1.243 & 0.215751 & \\
+x7 & -4.53E-01 & -5.05 & 1.23E-06 & *** \\
+x8 & 9.75E-02 & 4.125 & 6.03E-05 & *** \\
+x9 & 2.98E-01 & 6.03 & 1.16E-08 & *** \\
+x10 & 6.58E-01 & 24.955 & \textless2e-16 & *** \\
+\end{longtable}
+
+模型的其余结果如下：
+
+\includegraphics[scale=0.5]{figures/image140.png}
+
+\subsubsection{回归结果分析}\label{ux56deux5f52ux7ed3ux679cux5206ux6790}
+
+剔除异常值点后，多元线性回归的\includegraphics[scale=0.5]{figures/image141.png}为0.9344，说明拟合效果较好，三折交叉验证得到了\includegraphics[scale=0.5]{figures/image142.png}的值都较小，说明预测性能良好。
+
+由上表可知，\includegraphics[scale=0.5]{figures/image143.png}即碳排放强度对碳排放量影响最大，其次为\includegraphics[scale=0.5]{figures/image144.png}即能源消费总量，但是\includegraphics[scale=0.5]{figures/image145.png}即森林覆盖率的系数为正，与常识不符，此外\includegraphics[scale=0.5]{figures/image146.png}的回归系数均不显著，而分别与\includegraphics[scale=0.5]{figures/image147.png}做一元线性回归均显著，故推测自变量之间存在多重共线性。使用\includegraphics[scale=0.5]{figures/image148.png}包中的\includegraphics[scale=0.5]{figures/image149.png}函数检查，结果显示\includegraphics[scale=0.5]{figures/image150.png}和\includegraphics[scale=0.5]{figures/image144.png}的方差扩大因子\includegraphics[scale=0.5]{figures/image151.png}值\includegraphics[scale=0.5]{figures/image152.png}，可认为推测正确。此外，还使用条件数法，条件数的计算公式为
+
+\includegraphics[scale=0.5]{figures/image153.png},
+
+其中\includegraphics[scale=0.5]{figures/image154.png}分别为\includegraphics[scale=0.5]{figures/image155.png}的最大和最小特征根，计算得到\includegraphics[scale=0.5]{figures/image156.png}，所以可认为自变量之间存在较强的多重共线性，不适合用普通最小二乘法的多元线性回归。
+
+\subsection{自变量选择与逐步回归}\label{ux81eaux53d8ux91cfux9009ux62e9ux4e0eux9010ux6b65ux56deux5f52}
+
+在建立一个实际问题的回归模型时，首先遇到的问题便是如何确定回归自变量。如果遗漏了某些重要的变量，回归方程的效果不好；如果考虑过多自变量，某些自变量对问题的研究可能并不重要，有些自变量数据的质量可能很差，有些变量可能和其他变量有很大程度的重叠，不仅导致计算量增大许多，而且得到的回归方程稳定性很差。
+
+在5.2多元线性回归分析中，并不是所有自变量都对因变量\includegraphics[scale=0.5]{figures/image157.png}有显著的影响，这就存在着如何挑选出对因变量影响较大的自变量的问题。目前常用的方法有前进法、后退法、逐步回归法，尽管其中逐步回归法备受推崇，但是不能保证选出的模型就是最佳模型，因为不是每一个模型都被评价了。为了克服这个限制，使用全子集回归来达到选择自变量的目的。常用自变量选择的准则有：
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi})}
+\item
+  自由度调整复决定系数\includegraphics[scale=0.5]{figures/image158.png}达到最大
+\item
+  赤池信息量\includegraphics[scale=0.5]{figures/image159.png}达到最小
+\item
+  \includegraphics[scale=0.5]{figures/image160.png}统计量达到最小
+\end{enumerate}
+
+在\includegraphics[scale=0.5]{figures/image161.png}中使用\includegraphics[scale=0.5]{figures/image162.png}函数，同时具备使用以上3个准则选元的功能，其中\includegraphics[scale=0.5]{figures/image163.png}参数设置为2，即先展示单变量最好的两个模型，再展示双变量最好的两个模型，不同变量个数对应的最佳模型的\includegraphics[scale=0.5]{figures/image158.png}、\includegraphics[scale=0.5]{figures/image164.png}、\includegraphics[scale=0.5]{figures/image160.png}统计量的值见表
+5（仅展示部分模型数据）。
+
+表 5 选变量模型
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 26\tabcolsep) * \real{0.0717}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 26\tabcolsep) * \real{0.0564}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 26\tabcolsep) * \real{0.0562}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 26\tabcolsep) * \real{0.0562}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 26\tabcolsep) * \real{0.0562}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 26\tabcolsep) * \real{0.0562}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 26\tabcolsep) * \real{0.0562}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 26\tabcolsep) * \real{0.0562}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 26\tabcolsep) * \real{0.0562}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 26\tabcolsep) * \real{0.0562}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 26\tabcolsep) * \real{0.0709}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 26\tabcolsep) * \real{0.1034}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 26\tabcolsep) * \real{0.1305}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 26\tabcolsep) * \real{0.1173}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{x1}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{x2}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{x3}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{x4}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{x5}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{x6}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{x7}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{x8}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{x9}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{x10}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{adjr}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{BIC}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{CP}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+2(1) & & & & * & & & & & & * & 0.8597 & -312.693 & 167.282 \\
+2(2) & & & & & & & & & * & * & 0.8201 & -271.431 & 259.637 \\
+3(1) & & & & * & & & & & * & * & 0.9118 & -385.744 & 46.377 \\
+3(2) & * & & & * & & & & & & * & 0.8758 & -328.871 & 129.888 \\
+4(1) & & & & * & & & & * & * & * & 0.9161 & -389.804 & 37.39 \\
+4(2) & & & & * & & * & & & * & * & 0.912 & -381.989 & 46.713 \\
+5(1) & & & * & * & & & * & & * & * & 0.9209 & -395.518 & 27.181 \\
+5(2) & & & * & * & & & & * & * & * & 0.9176 & -388.736 & 34.735 \\
+6(1) & & & * & * & & & * & * & * & * & 0.9260 & -402.474 & 16.477 \\
+6(2) & & & * & * & * & & * & & * & * & 0.9235 & -397.032 & 22.091 \\
+\end{longtable}
+
+由于选变量的主要目的是得到对因变量影响较大的自变量，所以从选模型的结果可知，\includegraphics[scale=0.5]{figures/image143.png}即碳排放强度和\includegraphics[scale=0.5]{figures/image144.png}即能源消费总量对碳排放量影响最大，此结果与多元线性回归中对标准化系数的分析一致。当自变量的数量大于3时，\includegraphics[scale=0.5]{figures/image165.png}。由于自变量个数过少时，经济意义难以解释，故选取五个自变量中\includegraphics[scale=0.5]{figures/image158.png}最大、\includegraphics[scale=0.5]{figures/image166.png}值、\includegraphics[scale=0.5]{figures/image167.png}统计量最小的模型，即自变量为\includegraphics[scale=0.5]{figures/image168.png}，因变量为\includegraphics[scale=0.5]{figures/image169.png}。该回归模型的结果见表
+6，自变量的回归系数均极显著。
+
+表 6 选变量的自变量系数
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1530}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2532}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2043}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2365}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1530}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Estimate}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{tvalue}
+\end{minipage} &
+\multicolumn{2}{>{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.3895} + 2\tabcolsep}@{}}{%
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Pr(\textgreater\textbar t\textbar)}
+\end{minipage}} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+x3 & 2.51E-01 & 4.466 & 1.50E-05 & *** \\
+x4 & 4.41E-01 & 12.754 & \textless2e-16 & *** \\
+x7 & -2.59E-01 & -4.362 & 2.30E-05 & *** \\
+x9 & 3.82E-01 & 10.248 & \textless2e-16 & *** \\
+x10 & 6.44E-01 & 24.208 & \textless2e-16 & *** \\
+\end{longtable}
+
+其余模型相关结果如下，通过\includegraphics[scale=0.5]{figures/image170.png}检验：
+
+\includegraphics[scale=0.5]{figures/image171.png}
+
+\subsection{岭回归}\label{ux5cadux56deux5f52}
+
+\subsubsection{原理}\label{ux539fux7406}
+
+岭回归实质上是一种改良的最小二乘估计法，通过放弃最小二乘法的无偏性，以损失部分信息、降低精度为代价获得回归系数更为符合实际、更可靠的回归方法，对病态数据的拟合要强于最小二乘法。在原先的\includegraphics[scale=0.5]{figures/image172.png}的最小二乘估计中加一个小扰动\includegraphics[scale=0.5]{figures/image173.png}，称\includegraphics[scale=0.5]{figures/image174.png}为岭参数，即使下式的值最小
+
+\includegraphics[scale=0.5]{figures/image175.png},
+
+使原先无法求广义逆的情况变成可以求出其广义逆，使得问题稳定并得以求解，参数的岭回归估计为
+
+\includegraphics[scale=0.5]{figures/image176.png}.
+
+\subsubsection{岭参数的选择及回归结果}\label{ux5cadux53c2ux6570ux7684ux9009ux62e9ux53caux56deux5f52ux7ed3ux679c}
+
+我们的目的是要选择使\includegraphics[scale=0.5]{figures/image177.png}达到最小的\includegraphics[scale=0.5]{figures/image178.png}，最优\includegraphics[scale=0.5]{figures/image178.png}值依赖于未知参数\includegraphics[scale=0.5]{figures/image179.png}和\includegraphics[scale=0.5]{figures/image180.png}，因而在实际应用中必须通过样本来确定。如何确定\includegraphics[scale=0.5]{figures/image178.png}值，问题的关键是最优\includegraphics[scale=0.5]{figures/image178.png}值对未知参数\includegraphics[scale=0.5]{figures/image179.png}和\includegraphics[scale=0.5]{figures/image180.png}的依赖关系的函数形式不清楚。近几十年来，统计学者相继提出了许多确定\includegraphics[scale=0.5]{figures/image178.png}值的原则和方法。下面，结合\includegraphics[scale=0.5]{figures/image181.png}包中\includegraphics[scale=0.5]{figures/image182.png}函数和岭迹法选择岭参数。
+
+岭迹法的直观考虑是，如果最小二乘估计看起来有不合理之处，如参数估计值以及正负号不符合经济意义，则希望能通过采用适当的岭估计\includegraphics[scale=0.5]{figures/image183.png}来获得一定程度的改善，岭参数\includegraphics[scale=0.5]{figures/image178.png}值的选择的一般原则是：
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi})}
+\item
+  各回归系数的岭估计基本稳定。
+\item
+  用最小二乘估计所得的符号不合理的回归系数，其岭估计的符号变得合理。
+\item
+  回归系数没有不合乎经济意义的绝对值。
+\item
+  残差平方和增加不太多。
+\end{enumerate}
+
+\includegraphics[width=5.32166in,height=2.94488in]{figures/image184.png}
+
+图 9 岭回归的岭迹图
+
+首先，将岭参数的范围设置为0至50，步长为1，绘制10个自变量时的岭迹图，由图
+9可知，\includegraphics[scale=0.5]{figures/image185.png}的系数随着岭参数增大，符号发生改变，回归系数的估计不稳定，所以删去这四个变量，重新绘制岭迹图，岭参数的范围设置为0至10，步长为0.1，当岭参数取值为5左右时，各回归系数的岭估计基本稳定，再使用使用\includegraphics[scale=0.5]{figures/image182.png}函数，自动选择最优岭参数，结果为\includegraphics[scale=0.5]{figures/image186.png}，故确定岭参数\includegraphics[scale=0.5]{figures/image187.png}值为\includegraphics[scale=0.5]{figures/image188.png}，拟合得到标准化回归系数见表
+7。
+
+表 7 岭回归系数
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.1793}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.3096}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2014}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.3096}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{x1}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+0.029904
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{x7}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+-0.20986
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{x3} & 0.178958 & \textbf{x9} & 0.345543 \\
+\textbf{x4} & 0.451043 & \textbf{x10} & 0.623815 \\
+\end{longtable}
+
+另外，三折交叉验证得到拟合优度和误差的度量指标结果如下：
+
+\includegraphics[scale=0.5]{figures/image189.png}
+
+\subsection{LSAAO回归}\label{lsaaoux56deux5f52}
+
+\subsubsection{原理}\label{ux539fux7406-1}
+
+与岭回归类似，本质上是给目标函数加上惩罚项，即使下式的值最小：
+
+\includegraphics[scale=0.5]{figures/image190.png},
+
+目标函数的第一部分是残差平方和，第二部分是惩罚项。需要注意的是，在使用LASSO回归之前，需要均值零和单位方差进行标准化，因为变量的的尺度往往会使惩罚分配不均。
+
+\subsubsection{参数的选择及回归结果}\label{ux53c2ux6570ux7684ux9009ux62e9ux53caux56deux5f52ux7ed3ux679c}
+
+在\includegraphics[scale=0.5]{figures/image191.png}中可以使用函数\includegraphics[scale=0.5]{figures/image192.png}来筛选变量并得到最佳参数。筛选变量如图
+10所示，当\includegraphics[scale=0.5]{figures/image193.png}变大时，各估计参数相应的也被压缩得更小，而当\includegraphics[scale=0.5]{figures/image194.png}达到一定值以后，一部分不重要的变量将被压缩为0，代表该变量已被剔除出模型。
+
+\includegraphics[width=4.88847in,height=3.50394in]{figures/image195.jpeg}
+
+图 10 LASSO回归筛选变量
+
+接着，需要确定\includegraphics[scale=0.5]{figures/image196.png}的值以筛选变量。使用\includegraphics[scale=0.5]{figures/image197.png}函数，通过交叉验证来确定\includegraphics[scale=0.5]{figures/image198.png}的值，\includegraphics[scale=0.5]{figures/image199.png}作为评价指标，如图
+11所示，可以选择使平均误差最小的λ，也可以选择平均误差在一个标准差以内的最大的λ，若取前者，筛选留下9个变量，数量过多，因此选择后者作为惩罚项参数的取值。
+
+\includegraphics[width=4.95771in,height=3.01575in]{figures/image200.jpeg}
+
+图 11 LASSO回归参数选择
+
+取\includegraphics[scale=0.5]{figures/image201.png}，筛选留下的变量为\includegraphics[scale=0.5]{figures/image202.png}，与前文分析一致，这三个自变量对碳排放量影响最大，拟合优度和误差的度量指标结果如下：
+
+\includegraphics[scale=0.5]{figures/image203.png}
+
+\subsection{主成分分析与回归}\label{ux4e3bux6210ux5206ux5206ux6790ux4e0eux56deux5f52}
+
+\subsubsection{原理}\label{ux539fux7406-2}
+
+主成分分析，是用一种降维的思想，在损失很少信息的前提下把多个指标利用正交旋转变换转化为几个综合指标的多元统计分析方法。通常把转化生成的综合指标称为主成分，其中每个主成分都是原始变量的线性组合，且各个主成分之间互不相关。这样在研究复杂问题时更容易抓住主要矛盾，揭示事物内部变量之间的规律性，同时使问题得到简化，提高分析效率。
+
+设\includegraphics[scale=0.5]{figures/image204.png}维随机向量为\includegraphics[scale=0.5]{figures/image205.png}，均值为\includegraphics[scale=0.5]{figures/image206.png}，协方差矩阵为\includegraphics[scale=0.5]{figures/image207.png}，对\includegraphics[scale=0.5]{figures/image208.png}进行线性变换得到新的综合变量，用\includegraphics[scale=0.5]{figures/image209.png}表示，满足下式：
+
+\includegraphics[scale=0.5]{figures/image210.png},
+
+并将线性变换约束在下面的原则之下：
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi})}
+\item
+  \includegraphics[scale=0.5]{figures/image211.png}。
+\item
+  \includegraphics[scale=0.5]{figures/image212.png}与\includegraphics[scale=0.5]{figures/image213.png}不相关。
+\item
+  \includegraphics[scale=0.5]{figures/image214.png}是\includegraphics[scale=0.5]{figures/image215.png}的所有满足原则1)的线性组合中方差最大者；\includegraphics[scale=0.5]{figures/image216.png}是与\includegraphics[scale=0.5]{figures/image214.png}不相关的\includegraphics[scale=0.5]{figures/image215.png}的所有线性组合中方差最大者，以此类推。
+\end{enumerate}
+
+基于以上三条原则决定的综合变量\includegraphics[scale=0.5]{figures/image217.png}分别称为原始变量的第一、第二\ldots\ldots 第\includegraphics[scale=0.5]{figures/image218.png}个主成分。
+
+\subsubsection{PCA分析及回归}\label{pcaux5206ux6790ux53caux56deux5f52}
+
+用标准化后的数据中的10个自变量做主成分分析，使用\includegraphics[scale=0.5]{figures/image219.png}函数，得到10个主成分以及对应的方差贡献率，如图12所示。
+
+\includegraphics[width=4.11135in,height=3.38583in]{figures/image220.jpeg}
+
+图12主成分分析碎石图
+
+前三个主成分的累计贡献率达\includegraphics[scale=0.5]{figures/image221.png}，前四个主成分的累计贡献率达\includegraphics[scale=0.5]{figures/image222.png}，推测影响碳排放量的因素维度较多，故尽管累计贡献率大于\includegraphics[scale=0.5]{figures/image223.png}，但用得分矩阵的前五个主成分进行回归，拟合优度较低仅为0.6，因此考虑使用前七个主成分变量及因变量来建立线性回归模型，系数见表
+8。参与回归的主成分变量对因变量的影响均显著，且通过F检验。
+
+表 8 PCA降维后的多元线性回归
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1507}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2493}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2164}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2329}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1507}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Estimate}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{tvalue}
+\end{minipage} &
+\multicolumn{2}{>{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.3836} + 2\tabcolsep}@{}}{%
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Pr(\textgreater\textbar t\textbar)}
+\end{minipage}} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+PC1 & -1.04E-01 & -8.997 & 6.92E-16 & *** \\
+PC2 & -4.25E-01 & -27.675 & \textless2e-16 & *** \\
+PC3 & -4.27E-01 & -22.618 & \textless2e-16 & *** \\
+PC4 & -7.09E-02 & -2.994 & 0.00319 & ** \\
+PC5 & 8.64E-02 & 2.97 & 0.00344 & ** \\
+PC6 & -5.25E-01 & -17.395 & \textless2e-16 & *** \\
+PC7 & -4.19E-01 & -12.316 & \textless2e-16 & *** \\
+\end{longtable}
+
+拟合优度及误差评价指标如下：
+
+\includegraphics[scale=0.5]{figures/image224.png}
+
+\subsection{扩展的STIPRAT模型}\label{ux6269ux5c55ux7684stipratux6a21ux578b}
+
+\subsubsection{模型介绍}\label{ux6a21ux578bux4ecbux7ecd}
+
+变量做主由Ehrlich、Holden和Commoner等学者提出的传统的\includegraphics[scale=0.5]{figures/image225.png}模型的一般形式为：\includegraphics[scale=0.5]{figures/image226.png}，\includegraphics[scale=0.5]{figures/image227.png}表示人类对环境的影响，\includegraphics[scale=0.5]{figures/image228.png}表示人口规模，\includegraphics[scale=0.5]{figures/image229.png}表示富裕程度，\includegraphics[scale=0.5]{figures/image230.png}表示技术水平。除上述变量外，本文引入单位GDP能源消耗量即碳排放强度、产业结构、能源消费结构、城市化水平等变量对模型进行扩展，扩展后的\includegraphics[scale=0.5]{figures/image231.png}模型为：
+
+\includegraphics[scale=0.5]{figures/image232.png},
+
+式中\includegraphics[scale=0.5]{figures/image233.png}为二氧化碳排放量，\includegraphics[scale=0.5]{figures/image228.png}表示人口规模，\includegraphics[scale=0.5]{figures/image229.png}表示富裕程度，\includegraphics[scale=0.5]{figures/image234.png}为技术水平，\includegraphics[scale=0.5]{figures/image235.png}为产业结构，\includegraphics[scale=0.5]{figures/image236.png}为能源消费结构，\includegraphics[scale=0.5]{figures/image237.png}为城市化水平，\includegraphics[scale=0.5]{figures/image238.png}为随机误差项。其中\includegraphics[scale=0.5]{figures/image239.png}分别为各变量的弹性系数，对模型两边取对数之后，得到：
+
+\includegraphics[scale=0.5]{figures/image240.png}.
+
+该模型类似于多元线性回归，故选择建立多元线性回归模型。在本文中，变量具体说明见表
+9。
+
+表 9 STIRPAT模型变量说明
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.1487}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.3229}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.1651}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.3633}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\includegraphics[scale=0.5]{figures/image241.png}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+碳排放量
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\includegraphics[scale=0.5]{figures/image242.png}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+二氧化碳排放量
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\includegraphics[scale=0.5]{figures/image243.png} & 人口数量 &
+\includegraphics[scale=0.5]{figures/image244.png} & 人口规模 \\
+\includegraphics[scale=0.5]{figures/image245.png} & 生产总值 &
+\includegraphics[scale=0.5]{figures/image246.png} & 富裕程度 \\
+\includegraphics[scale=0.5]{figures/image247.png} & 碳排放强度 &
+\includegraphics[scale=0.5]{figures/image248.png} & 技术水平 \\
+\includegraphics[scale=0.5]{figures/image249.png} & 第二产业占比 &
+\includegraphics[scale=0.5]{figures/image250.png} & 产业结构 \\
+\includegraphics[scale=0.5]{figures/image251.png} & 煤炭占比 &
+\includegraphics[scale=0.5]{figures/image252.png} & 能源消费结构 \\
+\includegraphics[scale=0.5]{figures/image253.png} & 城镇化率 &
+\includegraphics[scale=0.5]{figures/image254.png} & 城市化水平 \\
+\end{longtable}
+
+\subsubsection{数据处理}\label{ux6570ux636eux5904ux7406}
+
+首先从原始数据集中选取需要的数据列组成新的数据集，共7列，并将数据取自然对数，分析变量间的相关性，由图
+12可知，尽管自变量基本上都对因变量有显著影响，但部分自变量之间相关性较强。
+
+\includegraphics[width=3.7881in,height=2.87402in]{figures/image255.jpeg}
+
+图 12 STIRPAT模型变量间相关系数矩阵
+
+然后再对数据标准化，部分数据见表
+10。建立多元线性回归模型，结果表明拟合优度达到了1，但是大部分自变量的系数都不显著，未通过\includegraphics[scale=0.5]{figures/image256.png}检验，可能存在多重共线性，所以使用岭回归。
+
+表 10 标准化后的数据
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1306}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1478}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1478}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1478}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1478}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1307}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1472}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{lnP}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{lnA}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{lnCT}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{lnS}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{lnCS}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{lnU}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{lnI}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+2.968 & 0.840 & 0.033 & 0.178 & 1.019 & 0.005 & 0.867 \\
+2.193 & 0.152 & 2.312 & 1.024 & -0.478 & 0.201 & 2.382 \\
+2.391 & 0.386 & 0.640 & -0.036 & 0.256 & 1.098 & 1.002 \\
+1.803 & -0.485 & 0.044 & -0.377 & 0.616 & 0.201 & -0.440 \\
+2.381 & 1.069 & -0.949 & 0.760 & 0.143 & 0.843 & 0.148 \\
+2.459 & 0.474 & -0.955 & 0.575 & 0.459 & 0.005 & -0.450 \\
+3.286 & 1.695 & 0.106 & 0.072 & 0.528 & 0.297 & 1.788 \\
+\end{longtable}
+
+\subsubsection{岭回归}\label{ux5cadux56deux5f52-1}
+
+首先，使用\includegraphics[scale=0.5]{figures/image182.png}函数自动选择最优岭参数，结果为\includegraphics[scale=0.5]{figures/image257.png}，故确定岭参数\includegraphics[scale=0.5]{figures/image187.png}值为\includegraphics[scale=0.5]{figures/image258.png}，拟合得到回归系数见表
+11。可知，除能源消费结构外，其他自变量对因变量均有显著影响，且富裕程度和技术水平影响最大。
+
+表 11 STIRPAT模型岭回归系数
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2059}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.3088}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.3065}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.1788}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Estimate}
+\end{minipage} &
+\multicolumn{2}{>{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.4853} + 2\tabcolsep}@{}}{%
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Pr(\textgreater\textbar t\textbar)}
+\end{minipage}} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{lnP} & 1.26E-02 & 1.51E-11 & *** \\
+\textbf{lnA} & 9.70E-01 & \textless2e-16 & *** \\
+\textbf{lnCT} & 9.48E-01 & \textless2e-16 & *** \\
+\textbf{lnS} & 8.16E-03 & 2.21E-07 & *** \\
+\textbf{lnCS} & 5.32E-04 & 0.77256 & \\
+\textbf{lnU} & 4.69E-03 & 0.00274 & ** \\
+\end{longtable}
+
+另外，该模型的拟合优度和误差的度量指标结果如下：
+
+\includegraphics[scale=0.5]{figures/image259.png}
+
+\subsection{回归模型评价与碳排放量预测}\label{ux56deux5f52ux6a21ux578bux8bc4ux4ef7ux4e0eux78b3ux6392ux653eux91cfux9884ux6d4b}
+
+七个回归模型的拟合优度和误差的度量指标结果汇总见表
+12。其中STIRPAT模型的拟合优度最大，其次为岭回归和弹性网回归，使用岭回归对碳排放量进行预测。
+
+表 12 模型评价汇总
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2694}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1797}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1797}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1915}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1797}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\includegraphics[scale=0.5]{figures/image260.png}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\includegraphics[scale=0.5]{figures/image261.png}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\includegraphics[scale=0.5]{figures/image262.png}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\includegraphics[scale=0.5]{figures/image263.png}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{多元线性回归} & 0.9344 & 0.0867 & 0.2944 & 0.2055 \\
+\textbf{选变量} & 0.9233 & 0.1168 & 0.3417 & 0.2101 \\
+\textbf{岭回归} & 0.9221 & 0.0774 & 0.2783 & 0.1782 \\
+\textbf{LASSO回归} & 0.9039 & 0.0955 & 0.3091 & 0.2082 \\
+\textbf{弹性网回归} & 0.9342 & 0.0654 & 0.2558 & 0.1813 \\
+\textbf{PCA回归} & 0.9205 & 0.0790 & 0.2810 & 0.1978 \\
+\textbf{STIRPAT模型} & 0.9999 & 0.0000 & 0.0030 & 0.0024 \\
+\end{longtable}
+
+已知2018年至2022年的全国各指标的取值，用岭回归预测得到对应的碳排放量分别为\includegraphics[scale=0.5]{figures/image264.png}百万吨。
+
+\section{结论}\label{ux7ed3ux8bba}
+
+本文围绕低碳背景下省域碳排放量的影响因素识别与预测问题，选取2015---2021年我国省级碳排放及相关经济社会指标，综合运用描述性统计、相关性分析、K-means聚类、主成分分析、多元线性回归、选变量模型、岭回归、LASSO回归、弹性网回归和扩展STIRPAT模型进行分析。研究表明，我国不同省份碳排放量存在明显差异，部分省份碳排放总量处于较高水平，但整体碳排放强度呈下降趋势，说明节能减排、产业结构调整和技术进步已经在一定程度上发挥作用。
+
+描述性统计和相关性分析显示，碳排放量与能源消费总量、总GDP、碳排放强度等变量联系较强，而多个自变量之间也存在明显相关性。K-means聚类结果将省份划分为两类，其中北京、上海、天津、江苏和浙江构成经济发展水平与城镇化水平较高的一类，其余省份构成一般发展水平或资源能源依赖型地区。这说明省域低碳发展政策需要考虑区域异质性，不能仅依据单一的碳排放总量指标进行判断。
+
+回归分析结果进一步表明，普通多元线性回归虽然具有较高拟合优度，但由于解释变量之间存在多重共线性，部分系数的显著性和符号解释并不稳定。选变量模型、岭回归、LASSO回归和弹性网回归均从不同角度缓解了这一问题。其中，LASSO回归筛选出能源消费总量、总GDP和碳排放强度等关键变量，与相关性分析和逐步回归结果较为一致；岭回归和弹性网回归在保留较多变量信息的同时，提高了模型稳定性；主成分回归则通过变量降维反映了综合指标对碳排放量的解释作用。
+
+扩展STIRPAT模型从人口规模、富裕程度、技术水平、产业结构、能源消费结构和城镇化水平等方面解释碳排放量，结果显示富裕程度和技术水平相关变量具有较强解释力。综合各模型结果可以认为，碳排放强度、能源消费总量、地区生产总值和产业结构是影响省域碳排放量的重要因素。减少碳排放不能仅依靠压缩经济规模，而应通过降低能源强度、优化能源结构、推动产业转型和提高低碳技术水平来实现。
+
+本文仍存在一定不足：一是部分省份和年份数据缺失，样本规模受到限制；二是部分指标之间存在较强相关性，模型解释仍可能受到变量选择方式影响；三是本文主要从线性模型角度展开，尚未充分考虑空间相关性、时间滞后效应和非线性关系。后续研究可以进一步引入空间计量模型、面板数据模型和机器学习方法，对区域碳排放的动态演化和空间溢出效应进行更深入分析。
+
+\section*{参考文献}\label{ux53c2ux8003ux6587ux732e}
+\addcontentsline{toc}{section}{参考文献}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  IPCC. Climate Change 2023: Synthesis Report{[}R{]}. Geneva:
+  Intergovernmental Panel on Climate Change, 2023.
+\item
+  Kaya Y, Yokobori K. Environment, Energy, and Economy: Strategies for
+  Sustainability{[}M{]}. Tokyo: United Nations University Press, 1997.
+\item
+  Shan Y, Guan D, Zheng H, et al. China CO2 emission accounts
+  1997--2015{[}J{]}. Scientific Data, 2018, 5:170201.
+\item
+  Shan Y, Huang Q, Guan D, Hubacek K. China CO2 emission accounts
+  2016--2017{[}J{]}. Scientific Data, 2020, 7:54.
+\item
+  Ehrlich P R, Holdren J P. Impact of population growth{[}J{]}. Science,
+  1971, 171(3977):1212-1217.
+\item
+  York R, Rosa E A, Dietz T. STIRPAT, IPAT and ImPACT: Analytic tools
+  for unpacking the driving forces of environmental impacts{[}J{]}.
+  Ecological Economics, 2003, 46(3):351-365.
+\item
+  高惠璇. 应用多元统计分析{[}M{]}. 北京: 北京大学出版社, 2005.
+\item
+  何晓群, 刘文卿. 应用回归分析{[}M{]}. 第5版. 北京: 中国人民大学出版社,
+  2019.
+\item
+  Jolliffe I T. Principal Component Analysis{[}M{]}. 2nd ed. New York:
+  Springer, 2002.
+\item
+  MacQueen J. Some methods for classification and analysis of
+  multivariate observations{[}C{]}//Proceedings of the Fifth Berkeley
+  Symposium on Mathematical Statistics and Probability. Berkeley:
+  University of California Press, 1967:281-297.
+\item
+  Rousseeuw P J. Silhouettes: A graphical aid to the interpretation and
+  validation of cluster analysis{[}J{]}. Journal of Computational and
+  Applied Mathematics, 1987, 20:53-65.
+\item
+  Hoerl A E, Kennard R W. Ridge regression: Biased estimation for
+  nonorthogonal problems{[}J{]}. Technometrics, 1970, 12(1):55-67.
+\item
+  Tibshirani R. Regression shrinkage and selection via the Lasso{[}J{]}.
+  Journal of the Royal Statistical Society Series B, 1996,
+  58(1):267-288.
+\item
+  Zou H, Hastie T. Regularization and variable selection via the Elastic
+  Net{[}J{]}. Journal of the Royal Statistical Society Series B, 2005,
+  67(2):301-320.
+\item
+  国家统计局. 中国统计年鉴{[}M{]}. 北京: 中国统计出版社, 2022.
+\end{enumerate}
+
+\section*{附录}\label{ux9644ux5f55}
+\addcontentsline{toc}{section}{附录}
+
+library(tidyverse)
+
+library(ggplot2)
+
+library(Hmisc)
+
+library(GGally)
+
+library(MASS)
+
+library(glmnet)
+
+library(broom)
+
+library(caret)
+
+\#\#\#导入数据
+
+carbon \textless-
+read.csv("D:\textbackslash\textbackslash 课程设计\textbackslash\textbackslash 回归分析\textbackslash\textbackslash 数据\textbackslash\textbackslash carbon.csv",
+
+~ ~ ~ ~ ~ ~ ~ ~ ~ ~encoding = "UTF-8")
+
+sum(is.na(carbon)) \#\#查看缺失值 0
+
+\#\#\#\#\#\#\#\#\#\# 碳排放量时序图 \#\#\#\#\#\#\#\#\#\#
+
+\#\#\#15年至21年碳排放量完整的城市的时序图
+
+dflood1\textless-as.data.frame(matrix(c(
+
+~ 2015,44.1,65.4,139.2,170.4,176.6,178.7 ,218.9,173.2,
+
+~ 2016,53.2,62.3,142.2,176.7,169.7,184.5 ,214.2,182.5,
+
+~ 2017,48.7,60.8,127.8,179,174,198.2 ,214.5,193.9,
+
+~ 2018,49.1,63.8,123.8,183.4,182.5,205.5 ,193.9,209.4,
+
+~ 2019,45.3,66.1,125.7,186.2,185.4,172.1 ,197.8,226.6,
+
+~ 2020,41.3,64.2,123.5,183.2,196,205.7 ,184.4,222.2,
+
+~ 2021,46,68.4,122.3,189.2,211.5,203.6 ,190.9,239.3),
+
+~ byrow=TRUE, ncol=9,
+
+~ dimnames=list(2015:2021,
+
+~ ~ ~ ~ ~ ~ ~ ~
+c("年份","青海","海南","重庆","江西","甘肃","云南","吉林","广西"))))
+
+dflood1 \textless- dflood1 \%\textgreater\%
+
+~ pivot\_longer(
+
+~ ~ c("青海","海南","重庆","江西","甘肃","云南","吉林","广西"),
+
+~ ~ names\_to = "省份",
+
+~ ~ values\_to = "碳排放量") \%\textgreater\%
+
+~ mutate(`省份` = factor(`省份`, levels =
+c("青海","海南","重庆","江西","甘肃","云南","吉林","广西"),
+
+~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~labels =
+c("青海","海南","重庆","江西","甘肃","云南","吉林","广西")))
+
+ggplot(data = dflood1,aes(x=`年份`,y=`碳排放量`,group =
+`省份`,color=`省份`,shape=`省份`))+
+
+~ geom\_point()+
+
+~ geom\_line()+
+
+~ xlab("Year")+
+
+~ ylab("碳排放量/百万吨")+
+
+~ theme\_bw() +
+
+~ theme(panel.grid.major=element\_line(colour=NA),
+
+~ ~ ~ ~ panel.background = element\_rect(fill = "transparent",colour =
+NA),
+
+~ ~ ~ ~ plot.background = element\_rect(fill = "transparent",colour =
+NA),
+
+~ ~ ~ ~ panel.grid.minor = element\_blank(),
+
+~ ~ ~ ~ text = element\_text(family = "STXihei"),
+
+~
+
+~ ~ ~ ~ legend.position = "bottom",
+
+~ ~ ~ ~ legend.box.background = element\_rect(color="black"))+
+
+~ scale\_x\_continuous(limits = c(2015,2021),breaks = seq(2015,2021,1))
+
+dflood2\textless-as.data.frame(matrix(c(
+
+~ 2015,193.4,234.5,537.1,502.4,529.4,639.4,1052.2,
+
+~ 2016,189.7,217.2,536.8,508.9,590.1,614.6,1096.7,
+
+~ 2017,226.2,232.9,557.6,515.6,637.8,541.9,1101.8,
+
+~ 2018,235.9,254.1,498.1,560.7,576.3,595.3,1220,
+
+~ 2019,251.9,276,464,628,611.6,593.4,1244.7,
+
+~ 2020,259.5,281.6,464.6,646.1,620.2,589.6,1273.8,
+
+~ 2021,283.5,314.5,474.7,649.7,571.9,579.4,1267.6),
+
+~ byrow=TRUE, ncol=8,
+
+~ dimnames=list(2015:2021,
+
+~ ~ ~ ~ ~ ~ ~ ~
+c("年份","宁夏","福建","河南","辽宁","陕西","河北","山东"))))
+
+dflood2 \textless- dflood2 \%\textgreater\%
+
+~ pivot\_longer(
+
+~ ~ c("宁夏","福建","河南","辽宁","陕西","河北","山东"),
+
+~ ~ names\_to = "省份",
+
+~ ~ values\_to = "碳排放量") \%\textgreater\%
+
+~ mutate(`省份` = factor(`省份`, levels =
+c("宁夏","福建","河南","辽宁","陕西","河北","山东"),
+
+~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~labels =
+c("宁夏","福建","河南","辽宁","陕西","河北","山东")))
+
+ggplot(data = dflood2,aes(x=`年份`,y=`碳排放量`,group =
+`省份`,color=`省份`,shape=`省份`))+
+
+~ geom\_point()+
+
+~ geom\_line()+
+
+~ xlab("Year")+
+
+~ ylab("碳排放量/百万吨")+
+
+~ theme\_bw() +
+
+~ theme(panel.grid.major=element\_line(colour=NA),
+
+~ ~ ~ ~ panel.background = element\_rect(fill = "transparent",colour =
+NA),
+
+~ ~ ~ ~ plot.background = element\_rect(fill = "transparent",colour =
+NA),
+
+~ ~ ~ ~ panel.grid.minor = element\_blank(),
+
+~ ~ ~ ~ text = element\_text(family = "STXihei"),
+
+~ ~ ~ ~ legend.position = "bottom",
+
+~ ~ ~ ~ legend.box.background = element\_rect(color="black"))+
+
+~ scale\_x\_continuous(limits = c(2015,2021),breaks = seq(2015,2021,1))
+
+~ +scale\_shape\_manual(values = c(0,1,2,3,4,5,6,7))
+
+\#\#\#\#\#\#\#\#\#\# 碳排放强度时序图 \#\#\#\#\#\#\#\#\#\#
+
+\#\#\#15年至21年 碳排放强度 完整的城市的时序图
+
+dflood3\textless-as.data.frame(matrix(c(
+
+~ 2015 ,181.48 ,175.79 ,88.19 ,101.63 ,259.60 ,130.79 ,155.59 ,102.64 ,
+
+~ 2016 ,205.90 ,153.09 ,79.74 ,95.23 ,235.23 ,124.40 ,145.48 ,99.19 ,
+
+~ 2017 ,184.83 ,135.47 ,65.49 ,89.19 ,232.50 ,120.66 ,143.98 ,104.15 ,
+
+~ 2018 ,170.59 ,131.54 ,60.53 ,83.18 ,220.85 ,114.56 ,128.93 ,102.44 ,
+
+~ 2019 ,156.68 ,117.56 ,51.98 ,77.55 ,224.01 ,76.15 ,185.82 ,105.86 ,
+
+~ 2020 ,137.16 ,115.19 ,49.01 ,71.27 ,217.75 ,83.82 ,151.29 ,99.94 ,
+
+~ 2021 ,129.66 ,99.42 ,41.39 ,60.33 ,195.43 ,71.06 ,136.83 ,91.14 ),
+
+~ byrow=TRUE, ncol=9,
+
+~ dimnames=list(2015:2021,
+
+~ ~ ~ ~ ~ ~ ~ ~
+c("年份","青海","海南","重庆","江西","甘肃","云南","吉林","广西"))))
+
+dflood3 \textless- dflood3 \%\textgreater\%
+
+~ pivot\_longer(
+
+~ ~ c("青海","海南","重庆","江西","甘肃","云南","吉林","广西"),
+
+~ ~ names\_to = "省份",
+
+~ ~ values\_to = "碳排放强度") \%\textgreater\%
+
+~ mutate(`省份` = factor(`省份`, levels =
+c("青海","海南","重庆","江西","甘肃","云南","吉林","广西"),
+
+~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~labels =
+c("青海","海南","重庆","江西","甘肃","云南","吉林","广西")))
+
+ggplot(data = dflood3,aes(x=`年份`,y=`碳排放强度`,group =
+`省份`,color=`省份`,shape=`省份`))+
+
+~ geom\_point()+
+
+~ geom\_line()+
+
+~ xlab("Year")+
+
+~ ylab("碳排放强度/(百吨/亿元)")+
+
+~ theme\_bw() +
+
+~ theme(panel.grid.major=element\_line(colour=NA),
+
+~ ~ ~ ~ panel.background = element\_rect(fill = "transparent",colour =
+NA),
+
+~ ~ ~ ~ plot.background = element\_rect(fill = "transparent",colour =
+NA),
+
+~ ~ ~ ~ panel.grid.minor = element\_blank(),
+
+~ ~ ~ ~ text = element\_text(family = "STXihei"),
+
+~ ~ ~ ~ legend.position = "bottom",
+
+~ ~ ~ ~ legend.box.background = element\_rect(color="black"))+
+
+~ scale\_x\_continuous(limits = c(2015,2021),breaks = seq(2015,2021,1))
+
+dflood4\textless-as.data.frame(matrix(c(
+
+~ 2015 ,660.98 ,89.86 ,144.81 ,175.40 ,293.04 ,213.91 ,166.52,
+
+~ 2016 ,595.55 ,75.03 ,132.28 ,228.88 ,303.34 ,191.05 ,160.41 ,
+
+~ 2017 ,653.46 ,72.03 ,124.98 ,220.50 ,290.43 ,158.78 ,151.24 ,
+
+~ 2018 ,633.95 ,70.71 ,103.41 ,221.73 ,234.98 ,164.92 ,159.22 ,
+
+~ 2019 ,647.99 ,62.26 ,83.11 ,256.75 ,232.67 ,171.93 ,174.32 ,
+
+~ 2020 ,660.16 ,63.96 ,84.30 ,257.91 ,236.57 ,162.65 ,173.68 ,
+
+~ 2021 ,590.35 ,60.65 ,76.34 ,223.04 ,181.21 ,135.57 ,143.99 ),
+
+~ byrow=TRUE, ncol=8,
+
+~ dimnames=list(2015:2021,
+
+~ ~ ~ ~ ~ ~ ~ ~
+c("年份","宁夏","福建","河南","辽宁","陕西","河北","山东"))))
+
+dflood4 \textless- dflood4 \%\textgreater\%
+
+~ pivot\_longer(
+
+~ ~ c("宁夏","福建","河南","辽宁","陕西","河北","山东"),
+
+~ ~ names\_to = "省份",
+
+~ ~ values\_to = "碳排放强度") \%\textgreater\%
+
+~ mutate(`省份` = factor(`省份`, levels =
+c("宁夏","福建","河南","辽宁","陕西","河北","山东"),
+
+~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~labels =
+c("宁夏","福建","河南","辽宁","陕西","河北","山东")))
+
+ggplot(data = dflood4,aes(x=`年份`,y=`碳排放强度`,group =
+`省份`,color=`省份`,shape=`省份`))+
+
+~
+geom\_point()+geom\_line()+xlab("Year")+ylab("碳排放强度/(百吨/亿元)")+theme\_bw()
++
+
+~ theme(panel.grid.major=element\_line(colour=NA),
+
+~ ~ ~ ~ panel.background = element\_rect(fill = "transparent",colour =
+NA),
+
+~ ~ ~ ~ plot.background = element\_rect(fill = "transparent",colour =
+NA),
+
+~ ~ ~ ~ panel.grid.minor = element\_blank(),
+
+~ ~ ~ ~ text = element\_text(family = "STXihei"),
+
+~ ~ ~ ~ legend.position = "bottom",
+
+~ ~ ~ ~ legend.box.background = element\_rect(color="black"))+
+
+~ scale\_x\_continuous(limits = c(2015,2021),breaks = seq(2015,2021,1))
+
+\#相关性分析
+
+data1\textless-carbon{[}, c(3,4,5,6,7,10,12,13,14,15,16){]}
+
+data1\textless-scale(data1)
+
+data \textless- carbon{[}, c(3,4,5,6,7,10,12,13,14,15,16){]}
+
+res2 \textless- rcorr(as.matrix(data))
+
+res2
+
+data\textless-scale(data)
+
+data \textless-as.data.frame(data)
+
+library(GGally)
+
+ggpairs(data)
+
+library(PerformanceAnalytics)
+
+mychart.Correlation(data, histogram=TRUE, pch=20)
+
+\#相关性饼图
+
+corrgram::corrgram(
+
+~ data, \#order=TRUE,
+
+~ lower.panel=corrgram::panel.shade,
+
+~ upper.panel = corrgram::panel.pie,
+
+~ text.panel = corrgram::panel.txt)\#蓝色正，红色负
+
+\#\#\#\#\#\#\#\#\#\# 多元线性回归 \#\#\#\#\#\#\#\#\#\#
+
+colnames(data)
+\textless-c("x1","x2","x3","x4","x5","x6","x7","x8","x9","x10","y")
+
+lm1 \textless- lm(y \textasciitilde{} x1+x2+x3+x4+x5+x6+x7+x8+x9+x10,
+data=data)
+
+summary(lm1)
+
+\#离群点检测
+
+cooksd \textless- cooks.distance(lm1)
+
+plot(cooksd, pch=20, cex=1, main="Influential Obs by Cooks distance")
+
+abline(h = 4*mean(cooksd, na.rm=T), col="red4")
+
+text(x=1:length(cooksd)+1, y=cooksd,
+
+~ ~ ~labels=ifelse(cooksd\textgreater4*mean(cooksd, na.rm=T),
+
+~ ~ names(cooksd),""),
+
+~ ~ ~col="red4")
+
+data2 \textless- data1{[}-c(2,10,17,20,41,67,94,121,153,175),{]}
+
+colnames(data2)
+\textless-c("x1","x2","x3","x4","x5","x6","x7","x8","x9","x10","y")
+
+data2\textless-scale(data2)
+
+data2 \textless-as.data.frame(data2)
+
+lm11 \textless- lm(y \textasciitilde{} x1+x2+x3+x4+x5+x6+x7+x8+x9+x10,
+data=data2)
+
+summary(lm11)
+
+library(ggstatsplot)
+
+plot \textless- ggcoefstats(lm11)
+
+plot + theme(text = element\_text(size = 12))
+
+dat = data2
+
+fold\textless-createFolds(y=dat\$y,k=3)
+
+prd \textless- vector()
+
+ytrue \textless- vector()
+
+for (i in 1:3) \{
+
+~ fold\_test \textless- dat{[}fold{[}{[}i{]}{]}, {]}
+
+~ fold\_train \textless- dat{[}-fold{[}{[}i{]}{]}, {]}
+
+~ lm12 \textless- lm(fold\_train{[}, ncol(fold\_train){]}
+\textasciitilde{} ., data = fold\_train{[}, -ncol(fold\_train){]})
+
+~ prdi \textless- predict(lm12, fold\_test{[}, -ncol(fold\_test){]})
+
+~ ytrue \textless- c(ytrue, fold\_test{[}, ncol(fold\_test){]})
+
+~ prd \textless- c(prd, prdi)
+
+\}
+
+MSE\textless-mean((ytrue-prd)**2)
+
+RMSE\textless-sqrt(MSE)
+
+MAE\textless-mean(abs(ytrue-prd))
+
+summary(lm(y \textasciitilde{} x1, data=data2))
+
+summary(lm(y \textasciitilde{} x2, data=data2))
+
+summary(lm(y \textasciitilde{} x6, data=data2))
+
+\#检查多重共线性
+
+car::vif(lm11)
+
+\#求条件数
+
+X \textless- model.matrix(y \textasciitilde{} x1+x2 + x3 + x4 + x5 + x6
++ x7 + x8 + x9 +
+
+~ ~ ~ ~ ~ ~ ~ ~ ~ ~ x10, data = data2)
+
+A = solve(t(X) \%*\% X)
+
+eigen(A)\$value
+
+0.190559314/0.001623899
+
+\#{[}1{]} 117.3468
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi})}
+\item
+  选变量模型
+\end{enumerate}
+
+b\textless-regsubsets(y\textasciitilde.,data=data2,nbest=2) ~ ~ ~
+
+\#作全子集回归
+
+plot(b,scale="adjr2",, col = "grey33",
+
+~ ~ ~xlab = "Number of Predictors", ylab = "Adjusted R-squared")
+
+grid(11,16, lwd = 1,col = "black")
+
+expres\textless-summary(b)
+
+res\textless-data.frame(expres\$outmat,adjr = expres\$adjr2,BIC=
+expres\$bic,CP= expres\$cp)
+
+write.csv(res,file=\textquotesingle D://课程设计//回归分析//数据//model\_selection\_result.csv\textquotesingle)
+
+lm2 \textless- lm(y \textasciitilde{} x3+x4+x7+x9+x10, data=data2)
+
+summary(lm2)
+
+\#检查多重共线性
+
+car::vif(lm2)
+
+dat = data2{[}, c(3,4,7,9,10,11){]}
+
+colnames(dat) \textless-c("x1","x2","x3","x4","x5","y")
+
+fold\textless-createFolds(y=dat\$y,k=3)
+
+prd \textless- vector()
+
+ytrue \textless- vector()
+
+for (i in 1:3) \{
+
+~ fold\_test \textless- dat{[}fold{[}{[}i{]}{]}, {]}
+
+~ fold\_train \textless- dat{[}-fold{[}{[}i{]}{]}, {]}
+
+~ lm21 \textless- lm(fold\_train{[}, ncol(fold\_train){]}
+\textasciitilde{} ., data = fold\_train{[}, -ncol(fold\_train){]})
+
+~ prdi \textless- predict(lm21, fold\_test{[}, -ncol(fold\_test){]})
+
+~ ytrue \textless- c(ytrue, fold\_test{[}, ncol(fold\_test){]})
+
+~ prd \textless- c(prd, prdi)
+
+\}
+
+MSE\textless-mean((ytrue-prd)**2)
+
+RMSE\textless-sqrt(MSE)
+
+MAE\textless-mean(abs(ytrue-prd))
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi})}
+\setcounter{enumi}{1}
+\item
+  岭回归
+\end{enumerate}
+
+x\textless-data2{[},-11{]}
+
+y\textless-as.data.frame(data2{[},11{]})
+
+colnames(y) \textless-c("y")
+
+lm.ridge(y\textasciitilde.,data2,)
+
+fit\_ridge \textless- lm.ridge(y\textasciitilde., data=data2,
+lambda=seq(0,2,0.01))
+
+fit\_td \textless- tidy(fit\_ridge)
+
+ggplot(fit\_td, aes(x=lambda,y=estimate,color=term))+geom\_line()
+
+\#自动选择岭参数
+
+library(ridge)
+
+mod \textless- linearRidge(y \textasciitilde{} .,scaling="none", data =
+data2)
+
+summary(mod)
+
+plot(mod)
+
+dat=data2
+
+fold\textless-createFolds(y=dat\$y,k=3)
+
+prd\textless-vector()
+
+ytrue\textless-vector()
+
+for (i in 1:3)\{
+
+~ fold\_test\textless-dat{[}fold{[}{[}i{]}{]},{]}
+
+~ fold\_train\textless-dat{[}-fold{[}{[}i{]}{]},{]}
+
+~ lm2\textless-lm.ridge(y\textasciitilde.,data=fold\_train,lambda=2)
+
+~ Betas\textless-as.matrix(lm2\$coef)
+
+~ xtest\textless-as.matrix(fold\_test{[},-1{]})
+
+~ prdi\textless-xtest\%*\%Betas
+
+~ ytrue\textless-c(ytrue,fold\_test{[},2{]})
+
+~ prd\textless-c(prd,prdi)
+
+\}
+
+MSE\textless-mean((ytrue-prd)**2)
+
+RMSE\textless-sqrt(MSE)
+
+MAE\textless-mean(abs(ytrue-prd))
+
+SST\textless-sum((ytrue-mean(ytrue))**2)
+
+SSE\textless-sum((ytrue-prd)**2)
+
+R2 \textless- 1-(SSE/SST)
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi})}
+\setcounter{enumi}{2}
+\item
+  LASSO回归
+\end{enumerate}
+
+x\textless-as.matrix(data2{[},-11{]})
+
+y\textless-data2{[},11{]}
+
+\# Lasso筛选变量动态过程图
+
+la.eq \textless- glmnet(x, y, family="gaussian",
+
+~ ~ ~ ~ ~ ~ ~ ~ intercept = F, alpha=1)
+
+plot(la.eq,xvar = "lambda", label = F)
+
+mod\_cv \textless- cv.glmnet(x=x, y=y, family="gaussian",
+
+~ ~ ~ ~ ~ ~ ~ ~ ~ ~ intercept = F, alpha=1)
+
+plot(mod\_cv)
+
+print(paste(mod\_cv\$lambda.min,
+
+~ ~ ~ ~ ~ ~ log(mod\_cv\$lambda.min)))
+
+print(paste(mod\_cv\$lambda.1se,
+
+~ ~ ~ ~ ~ ~ log(mod\_cv\$lambda.1se)))
+
+\# 这里我们以lambda.1se为最优 λ
+
+best\_lambda \textless- mod\_cv\$lambda.1se
+
+best\_lambda \textless- mod\_cv\$lambda.min
+
+\# 最终模型的系数估计及模型评估
+
+lm4 \textless- glmnet(x, y, alpha = 1, lambda = best\_lambda)
+
+coef(lm4)
+
+betas\textless-as.matrix(lm4\$beta)
+
+prd\textless-x\%*\%betas
+
+my\textless-mean(y)
+
+SST\textless-sum((y-my)**2)
+
+SSE\textless-sum((y-prd)**2)
+
+R2 \textless- 1-(SSE/SST)
+
+MSE \textless-mean((y-prd)**2)
+
+RMSE\textless-sqrt(MSE)
+
+MAE\textless-mean(abs(y-prd))
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi})}
+\setcounter{enumi}{3}
+\item
+  弹性网回归
+\end{enumerate}
+
+set.seed(123)
+
+model \textless- train(
+
+~ y \textasciitilde., data = data2, method = "glmnet",
+
+~ trControl = trainControl("cv", number = 10),
+
+~ tuneLength = 10
+
+)
+
+model\$bestTune
+
+coef(model\$finalModel, model\$bestTune\$lambda)
+
+x\textless-as.matrix(data2{[},-11{]})
+
+y\textless-data2{[},11{]}
+
+lm5 \textless- glmnet(x,y,alpha=0.1,lambda=0.00435)
+
+betas\textless-as.matrix(lm5\$beta)
+
+prd\textless-x\%*\%(betas{[}-11,1{]})
+
+my\textless-mean(y)
+
+SST\textless-sum((y-my)**2)
+
+SSE\textless-sum((y-prd)**2)
+
+R2 \textless- 1-(SSE/SST)
+
+MSE \textless-mean((y-prd)**2)
+
+RMSE\textless-sqrt(MSE)
+
+MAE\textless-mean(abs(y-prd))
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi})}
+\setcounter{enumi}{4}
+\item
+  PCA回归
+\end{enumerate}
+
+library(factoextra)
+
+\# 使用prcomp函数进行PCA分析
+
+res.pca \textless- prcomp(data2{[},-11{]}, ~scale = FALSE)
+
+res.pca
+
+\#存储载荷矩阵
+
+load \textless- res.pca\$rotation
+
+\#绘制碎石图
+
+fviz\_screeplot(res.pca, addlabels = TRUE,barfill =
+"skyblue")+ggtitle("")
+
+\# 可视化
+
+fviz\_pca\_ind(res.pca, col.ind="cos2",
+
+~ ~ ~ ~ ~ ~ ~geom = "point", \# show points only
+
+~ ~ ~ ~ ~ ~ ~gradient.cols = c("white", "\#2E9FDF", "\#FC4E07" ))
+
+write.csv(load,file=\textquotesingle D://课程设计//回归分析//数据//载荷矩阵.csv\textquotesingle)
+
+newx\textless-as.data.frame(x\%*\%load)
+
+newx1\textless-newx{[},c(1,2,3,4,5,6){]}
+
+newdata \textless- cbind(newx1 ,y)
+
+lm6 \textless- lm(y \textasciitilde., data=newdata)
+
+summary(lm6)
+
+betas\textless-as.matrix(lm6\$coef)
+
+newx1 \textless- as.matrix(newx1)
+
+prd\textless-(newx1)\%*\%(betas{[}-1,1{]})
+
+my\textless-mean(y)
+
+SST\textless-sum((y-my)**2)
+
+SSE\textless-sum((y-prd)**2)
+
+R2 \textless- 1-(SSE/SST)
+
+MSE \textless-mean((y-prd)**2)
+
+RMSE\textless-sqrt(MSE)
+
+MAE\textless-mean(abs(y-prd))
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi})}
+\setcounter{enumi}{5}
+\item
+  STIPRAT模型
+\end{enumerate}
+
+data3 \textless-
+read.csv("D:\textbackslash\textbackslash 课程设计\textbackslash\textbackslash 回归分析\textbackslash\textbackslash 数据\textbackslash\textbackslash 经济模型.csv",
+
+~ ~ ~ ~ ~ ~ ~ ~ ~ encoding = "UTF-8")
+
+data4 \textless-log(data3)
+
+colnames(data4) \textless-c("lnP","lnA","lnCT","lnS","lnCS","lnU","lnI")
+
+\#相关性
+
+library(PerformanceAnalytics)
+
+chart.Correlation(data4, histogram=TRUE, pch=20)
+
+data5\textless-as.data.frame(scale(data4))
+
+lm7 \textless- lm(lnI \textasciitilde., data=data5)
+
+summary(lm7)
+
+fit\_ridge \textless- lm.ridge(lnI\textasciitilde., data=data5,
+lambda=seq(0,0.1,0.0001))
+
+fit\_td \textless- tidy(fit\_ridge)
+
+ggplot(fit\_td, aes(x=lambda,y=estimate,color=term))+geom\_line()
+
+\#自动选择岭参数
+
+library(ridge)
+
+mod \textless- linearRidge(lnI \textasciitilde{} ., data = data5)
+
+summary(mod)
+
+plot(mod)
+
+dat=data5
+
+fold\textless-createFolds(y=dat\$lnI,k=3)
+
+prd\textless-vector()
+
+ytrue\textless-vector()
+
+for (i in 1:3)\{
+
+~ fold\_test\textless-dat{[}fold{[}{[}i{]}{]},{]}
+
+~ fold\_train\textless-dat{[}-fold{[}{[}i{]}{]},{]}
+
+~
+lm2\textless-lm.ridge(lnI\textasciitilde.,data=fold\_train,lambda=0.0063)
+
+~ Betas\textless-as.matrix(lm2\$coef)
+
+~ xtest\textless-as.matrix(fold\_test{[},-1{]})
+
+~ prdi\textless-xtest\%*\%Betas
+
+~ ytrue\textless-c(ytrue,fold\_test{[},2{]})
+
+~ prd\textless-c(prd,prdi)
+
+\}
+
+my\textless-mean(ytrue)
+
+MSE\textless-mean((ytrue-prd)**2)
+
+RMSE\textless-sqrt(MSE)
+
+MAE\textless-mean(abs(ytrue-prd))
+
+SST\textless-sum((ytrue-my)**2)
+
+SSE\textless-sum((ytrue-prd)**2)
+
+R2 \textless- 1-(SSE/SST)
+
+\end{document}
