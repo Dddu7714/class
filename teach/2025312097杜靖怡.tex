@@ -1,0 +1,702 @@
+\documentclass[UTF8]{ctexbeamer}
+\usetheme{CambridgeUS}
+\usecolortheme{beaver}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{bm}
+\usepackage{amssymb} 
+\begin{document}
+
+
+\title[统计机器学习例题]{统计机器学习例题}
+\author[杜靖怡]{杜靖怡}
+\institute[吉林大学]{吉林大学}
+\date{2026年6月}
+\frame{\titlepage} 
+
+% ================= 第9题：题目与矩阵 =================
+\begin{frame}
+    \frametitle{p525,9 卷积神经网络}
+
+    9. 给定输入矩阵 $\mathbf{X}$ 和卷积核 $\mathbf{W}$，即
+    
+    % removed empty \vspace which caused "Missing number" LaTeX error
+    \vspace{1em}
+
+    {
+    \[
+    \mathbf{X}=
+    \begin{pmatrix}
+    3 & 2 & 0 & 1 & 0 & 2 & 1 \\
+    0 & 2 & 1 & 2 & 1 & 2 & 1 \\
+    2 & 0 & 0 & 3 & 0 & 0 & 2 \\
+    2 & 3 & 1 & 0 & 1 & 1 & 3 \\
+    2 & 2 & 1 & 1 & 0 & 3 & 1 \\
+    1 & 1 & 0 & 0 & 1 & 2 & 2 \\
+    2 & 1 & 0 & 3 & 2 & 1 & 1
+    \end{pmatrix},
+    \qquad
+    \mathbf{W}=
+    \begin{pmatrix}
+    2 & 1 & 2 \\
+    0 & 0 & 3 \\
+    0 & 0 & 2
+    \end{pmatrix}.
+    \]
+    }
+    \vspace{1em}
+
+    其中 $\mathbf{X}$ 为 $7\times 7$ 输入矩阵，$\mathbf{W}$ 为 $3\times 3$ 卷积核。
+
+\end{frame}
+
+% ================= 第9题：问题要求 =================
+\begin{frame}
+    \frametitle{p525,9 卷积神经网络}
+
+    考虑如下问题：
+    \vspace{1em}
+
+    \begin{enumerate}
+        \item 分别设卷积步长为 $S=1$ 和 $S=2$，计算卷积 $\mathbf{Y}=\mathbf{W}*\mathbf{X}$.
+        
+        \vspace{1em}
+ 
+        \item 对输入矩阵 $\mathbf{X}$ 进行零填充，且要求 $P=Q=2$，
+        得到零填充后的输入矩阵 $\widetilde{\mathbf{X}}$，
+        卷积核 $\mathbf{W}$ 不变，试计算输出矩阵 $\mathbf{Y}=\mathbf{W}*\widetilde{\mathbf{X}}$.
+
+        \vspace{1em}
+
+        \item 设步长为 $S=2$，计算卷积 $\mathbf{Y}=\mathbf{W}*\widetilde{\mathbf{X}}$.
+        
+        \vspace{1em}
+
+
+        \item 对输入矩阵 $\mathbf{X}$ 进行零填充，且要求 $P=Q=1$，
+        得到零填充后的输入矩阵 $\widetilde{\mathbf{X}}$。
+        要求卷积核大小为 $3\times 3$，步长为 $3$，
+        分别求 $\widetilde{\mathbf{X}}$ 上的最大汇聚和平均汇聚。
+    \end{enumerate}
+\end{frame}
+
+
+
+% ================= 第9题：通用公式 =================
+\begin{frame}
+    \frametitle{p525,9 卷积神经网络：计算公式}
+
+    设输入矩阵 $\mathbf{X}$ 的大小为 $M\times N$，
+    卷积核 $\mathbf{W}$ 的大小为 $I\times J$，
+    两个方向的零填充大小分别为 $P$ 和 $Q$，
+    步长为 $S$，则卷积输出矩阵 $\mathbf{Y}$ 的大小为
+    \[
+    K\times L
+    =
+    \left\lfloor
+    \frac{M+2P-I}{S}+1
+    \right\rfloor
+    \times
+    \left\lfloor
+    \frac{N+2Q-J}{S}+1
+    \right\rfloor .
+    \]
+
+    \vspace{0.3cm}
+
+    本题中，原始输入矩阵大小为 $7\times 7$，
+    卷积核大小为 $3\times 3$，即
+    \[
+    M=N=7,\qquad I=J=3.
+    \]
+
+    \vspace{0.3cm}
+
+    机器学习中的卷积通常指互相关运算：
+    \[
+    y_{kl}
+    =
+    \sum_{i=1}^{3}\sum_{j=1}^{3}
+    w_{ij}x_{k+i-1,l+j-1}.
+    \]
+\end{frame}
+
+
+% ================= 第9题 第1问 =================
+\begin{frame}
+    \frametitle{p525,9 卷积神经网络：第(1)问}
+
+    \textbf{第(1)问：}分别设卷积步长为 $S=1$ 和 $S=2$，
+    计算卷积 $\mathbf{Y}=\mathbf{W}*\mathbf{X}$.
+
+
+    此时不进行零填充，因此 $P=Q=0$.
+
+    \vspace{0.5cm}
+
+    当 $S=1$ 时，输出矩阵大小为
+    \[
+    K\times L
+    =
+    \left\lfloor \frac{7+2\times 0-3}{1}+1 \right\rfloor
+    \times
+    \left\lfloor \frac{7+2\times 0-3}{1}+1 \right\rfloor
+    =
+    5\times 5.
+    \]
+
+    因此
+    
+    \[
+    \mathbf{Y}_{S=1}
+    =
+    \begin{pmatrix}
+    11 & 18 & 4 & 12 & 11\\
+    6 & 18 & 8 & 11 & 18\\
+    9 & 8 & 6 & 15 & 15\\
+    12 & 10 & 6 & 16 & 16\\
+    8 & 13 & 10 & 16 & 13
+    \end{pmatrix}.
+    \]
+    
+\end{frame}
+
+
+\begin{frame}
+    \frametitle{p525,9 卷积神经网络：第(1)问续}
+
+    当 $S=2$ 时，输出矩阵大小为
+    \[
+    K\times L
+    =
+    \left\lfloor \frac{7+2\times 0-3}{2}+1 \right\rfloor
+    \times
+    \left\lfloor \frac{7+2\times 0-3}{2}+1 \right\rfloor
+    =
+    3\times 3.
+    \]
+
+    因此
+    \[
+    \mathbf{Y}_{S=2}
+    =
+    \begin{pmatrix}
+    11 & 4 & 11\\
+    9 & 6 & 15\\
+    8 & 10 & 13
+    \end{pmatrix}.
+    \]
+
+    \vspace{0.3cm}
+
+    例如，第一个元素的计算为
+    \[
+    y_{11}
+    =
+    2\times 3+1\times 2+2\times 0
+    +0\times 0+0\times 2+3\times 1
+    +0\times 2+0\times 0+2\times 0
+    =
+    11.
+    \]
+\end{frame}
+
+
+
+\begin{frame}
+    \frametitle{p525,9 卷积神经网络：第(2)问}
+
+    \textbf{第(2)问：} 对输入矩阵 $\mathbf{X}$ 进行零填充，
+    且要求 $P=Q=2$，得到零填充后的输入矩阵
+    $\widetilde{\mathbf{X}}$，卷积核 $\mathbf{W}$ 不变，
+    计算 $\mathbf{Y}=\mathbf{W}*\widetilde{\mathbf{X}}$.
+
+    \vspace{0.5cm}
+
+    原矩阵大小为 $7\times 7$，四周各填充 $2$ 层 $0$ 后，得到 $11\times 11$.
+
+
+    若步长仍取 $S=1$，则输出矩阵大小为
+    \[
+    K\times L
+    =
+    \left\lfloor \frac{7+2\times 2-3}{1}+1 \right\rfloor
+    \times
+    \left\lfloor \frac{7+2\times 2-3}{1}+1 \right\rfloor
+    =
+    9\times 9.
+    \]
+
+
+    因此
+    {\scriptsize
+    \[
+    \mathbf{Y}
+    =
+    \begin{pmatrix}
+    6 & 4 & 0 & 2 & 0 & 4 & 2 & 0 & 0\\
+    9 & 10 & 2 & 7 & 2 & 10 & 5 & 0 & 0\\
+    10 & 13 & 11 & 18 & 4 & 12 & 11 & 5 & 2\\
+    10 & 10 & 6 & 18 & 8 & 11 & 18 & 5 & 2\\
+    14 & 15 & 9 & 8 & 6 & 15 & 15 & 2 & 4\\
+    12 & 16 & 12 & 10 & 6 & 16 & 16 & 5 & 6\\
+    11 & 11 & 8 & 13 & 10 & 16 & 13 & 7 & 2\\
+    8 & 6 & 3 & 11 & 8 & 8 & 11 & 6 & 4\\
+    4 & 4 & 5 & 8 & 7 & 10 & 7 & 3 & 2
+    \end{pmatrix}.
+    \]
+    }
+
+
+\end{frame}
+
+
+
+% ================= 第9题 第3问 =================
+\begin{frame}
+    \frametitle{p525,9 卷积神经网络：第(3)问}
+
+    \textbf{第(3)问：} 在第(2)问的零填充矩阵
+    $\widetilde{\mathbf{X}}$ 上，设步长为 $S=2$，
+    计算卷积 $\mathbf{Y}=\mathbf{W}*\widetilde{\mathbf{X}}$.
+
+
+    \vspace{0.2cm}
+
+    此时
+    \[
+    M=N=7,\qquad P=Q=2,\qquad I=J=3,\qquad S=2.
+    \]
+
+    所以输出矩阵大小为
+    \[
+    K\times L
+    =
+    \left\lfloor \frac{7+2\times 2-3}{2}+1 \right\rfloor
+    \times
+    \left\lfloor \frac{7+2\times 2-3}{2}+1 \right\rfloor
+    =
+    5\times 5.
+    \]
+
+    因此
+
+    \[
+    \mathbf{Y}
+    =
+    \begin{pmatrix}
+    6 & 0 & 0 & 2 & 0\\
+    10 & 11 & 4 & 11 & 2\\
+    14 & 9 & 6 & 15 & 4\\
+    11 & 8 & 10 & 13 & 2\\
+    4 & 5 & 7 & 7 & 2
+    \end{pmatrix}.
+    \]
+
+\end{frame}
+
+
+% ================= 第9题 第4问 =================
+\begin{frame}
+    \frametitle{p525,9 卷积神经网络：第(4)问}
+
+    \textbf{第(4)问：} 对输入矩阵 $\mathbf{X}$ 进行零填充，
+    且要求 $P=Q=1$，得到零填充后的输入矩阵
+    $\widetilde{\mathbf{X}}$。要求卷积核大小为 $3\times 3$，
+    步长为 $3$，分别求 $\widetilde{\mathbf{X}}$ 上的最大汇聚和平均汇聚。
+
+    \vspace{0.5cm}
+
+    原矩阵大小为 $7\times 7$，四周各填充 $1$ 层$0$ 后，
+    得到
+    \[
+    (7+2\times 1)\times (7+2\times 1)=9\times 9.
+    \]
+
+    汇聚窗口大小为 $3\times 3$，步长为 $3$，
+    因此输出大小为
+    \[
+    K\times L
+    =
+    \frac{9}{3}\times \frac{9}{3}
+    =
+    3\times 3.
+    \]
+\end{frame}
+
+
+% ================= 第9题 第4问公式 =================
+\begin{frame}
+    \frametitle{p525,9 卷积神经网络：汇聚公式}
+
+    \textbf{最大汇聚}是对子矩阵取最大值，定义为
+    \[
+    y_{kl}
+    =
+    \max_{i\in\{1,\cdots,I\},\,j\in\{1,\cdots,J\}}
+    x_{k+i-1,l+j-1}.
+    \]
+
+    \vspace{0.2cm}
+
+    \textbf{平均汇聚}是对子矩阵取平均值，定义为
+    \[
+    y_{kl}
+    =
+    \frac{1}{IJ}
+    \sum_{i=1}^{I}\sum_{j=1}^{J}
+    x_{k+i-1,l+j-1}.
+    \]
+
+    \vspace{0.3cm}
+
+    在本题中，汇聚窗口为 $3\times 3$，步长为 $3$，
+    因此每次取一个不重叠的 $3\times 3$ 子矩阵进行汇聚。
+
+\end{frame}
+
+
+% ================= 第9题 第4问结果 =================
+\begin{frame}
+    \frametitle{p525,9 卷积神经网络：第(4)问}
+
+    矩阵 $\widetilde{\mathbf{X}}$ 大小为 $9\times 9$，
+    以 $3\times 3$ 窗口、步长 $3$ 进行不重叠汇聚。
+
+    \vspace{0.5cm}
+
+    最大汇聚结果为
+    \[
+    \mathbf{Y}_{\max}
+    =
+    \begin{pmatrix}
+    3 & 2 & 2\\
+    3 & 3 & 3\\
+    2 & 3 & 2
+    \end{pmatrix}.
+    \]
+
+    \vspace{0.3cm}
+
+    平均汇聚结果为
+ 
+    {\renewcommand{\arraystretch}{1.6}
+    \[
+    \mathbf{Y}_{\mathrm{avg}}
+    =
+    \begin{pmatrix}
+    \dfrac{7}{9} & \dfrac{5}{9} & \dfrac{6}{9} \\
+    \dfrac{11}{9} & \dfrac{7}{9} & \dfrac{10}{9} \\
+    \dfrac{5}{9} & \dfrac{6}{9} & \dfrac{6}{9}
+    \end{pmatrix}.
+    \]
+    }
+
+    
+\end{frame}
+
+
+
+\begin{frame}
+    \frametitle{p352,15 决策树}
+    15. 假设 $x_1,\cdots,x_n$ 相互独立, 且 $x_i \sim N(\mu,\sigma^2), i=1,\cdots,n$. 令 $\bar{x}_1^*$ 和 $\bar{x}_2^*$ 
+    \vspace{0.2cm}
+
+    是样本均值 $\bar{x}$ 的两次重抽样实现, 试考虑如下问题:
+    \vspace{1em}
+
+    \begin{enumerate}
+        \item 证明 $\displaystyle \mathrm{corr}(\bar{x}_1^*,\bar{x}_2^*) = \frac{n}{2n-1} \approx 50\%$;
+        
+        \vspace{1em}
+
+        \item 推导 $\mathrm{Var}(\bar{x}_1^*)$ 和 $\mathrm{Var}(\bar{x}_{\mathrm{bag}})$, 其中 $\bar{x}_{\mathrm{bag}}$ 是装袋均值;
+        
+        \vspace{1em}
+        \item 试分析 (1) 和 (2) 中的结论, 解释所得结果.           
+             
+        (提示: 样本均值是一个线性的统计量)
+    \end{enumerate}
+\end{frame}
+
+
+% ================= 第15题 第(1)问：准备 =================
+\begin{frame}
+    \frametitle{p352,15 决策树：第(1)问}
+
+
+    记原始样本均值为
+    \[
+    \bar{x}=\frac{1}{n}\sum_{i=1}^n x_i.
+    \]
+
+    一次重抽样样本均值记为
+    \[
+    \bar{x}^*
+    =
+    \frac{1}{n}\sum_{j=1}^n x_{i_j},
+    \]
+    其中 $i_1,\cdots,i_n
+    \overset{i.i.d.}{\sim}
+    \mathrm{Unif}\{1,\cdots,n\}$.    
+
+
+    在给定原始样本 $x_1,\dots,x_n$ 的条件下，
+    \[
+    \begin{aligned}
+    E_*(\bar{x}^*\mid x_1,\dots,x_n)
+    &= \bar{x}. \\[0.2cm] 
+    \mathrm{Var}_*(\bar{x}^*\mid x_1,\dots,x_n)
+    &= \frac{1}{n^2} \sum_{i=1}^n (x_i-\bar{x})^2.
+    \end{aligned}
+    \]
+
+\end{frame}
+
+
+% ================= 第15题 第(1)问：方差 =================
+\begin{frame}
+    \frametitle{p352,15 决策树：第(1)问 方差求解}
+
+
+    由\textbf{全方差公式} 
+    \[
+    \mathrm{Var}(\bar{x}^*)
+    =
+    E\!\left[
+    \mathrm{Var}_*(\bar{x}^*\mid x_1,\cdots,x_n)
+    \right]
+    +
+    \mathrm{Var}\!\left[
+    E_*(\bar{x}^*\mid x_1,\cdots,x_n)
+    \right].
+    \]
+
+
+    又因为
+    \[
+    E\left[
+    \sum_{i=1}^n (x_i-\bar{x})^2
+    \right]
+    =
+    (n-1)\sigma^2,
+    \qquad
+    \mathrm{Var}(\bar{x})=\frac{\sigma^2}{n},
+    \]
+    所以
+    \[
+    \mathrm{Var}(\bar{x}^*)
+    =
+    \frac{n-1}{n^2}\sigma^2
+    +
+    \frac{\sigma^2}{n}
+    =
+    \frac{2n-1}{n^2}\sigma^2.
+    \]
+
+    条件于原始样本时，两次重抽样相互独立，因此
+    \[
+    \mathrm{Cov}_*(\bar{x}_1^*,\bar{x}_2^*
+    \mid x_1,\cdots,x_n)=0.
+    \]
+
+ 
+
+
+\end{frame}
+
+
+% ================= 第15题 第(1)问：协方差 =================
+\begin{frame}
+    \frametitle{p352,15 决策树：第(1)问 协方差求解}
+
+    由\textbf{全协方差公式}：
+    \[
+    \mathrm{Cov}(\bar{x}_1^*,\bar{x}_2^*)
+    =
+    \underbrace{\mathrm{Cov}\Big(
+    E_*(\bar{x}_1^*\mid x),\,
+    E_*(\bar{x}_2^*\mid x)
+    \Big)}_{\text{条件均值之间的协方差}}
+    +
+    \underbrace{E\Big[
+    \mathrm{Cov}_*(\bar{x}_1^*,\bar{x}_2^*\mid x)
+    \Big]}_{\text{条件协方差的期望}}.
+    \]
+
+
+    条件为 $x=(x_1,\dots,x_n)$ 时，两次重抽样相互独立，因此条件协方差为 $0$ 即 
+    $\mathrm{Cov}_*(\bar{x}_1^*,\bar{x}_2^*\mid x)=0$，从而第二项为 $0$.
+
+    \vspace{0.4cm}
+
+    又因为Bootstrap样本均值的条件期望等于原样本均值：
+    \[
+    E_*(\bar{x}_1^*\mid x)=\bar{x},
+    \qquad
+    E_*(\bar{x}_2^*\mid x)=\bar{x},
+    \]
+    代入第一项，得
+    \[
+    \mathrm{Cov}(\bar{x}_1^*,\bar{x}_2^*)
+    =
+    \mathrm{Cov}(\bar{x},\bar{x})
+    =
+    \mathrm{Var}(\bar{x})
+    =
+    \frac{\sigma^2}{n}.
+    \]
+\end{frame}
+
+% ================= 第15题 第(1)问：相关系数结果 =================
+\begin{frame}
+    \frametitle{p352,15 决策树：第(1)问结果}
+
+    由相关系数定义，
+    \[
+    \mathrm{corr}(\bar{x}_1^*,\bar{x}_2^*)
+    =
+    \frac{
+    \mathrm{Cov}(\bar{x}_1^*,\bar{x}_2^*)
+    }{
+    \sqrt{
+    \mathrm{Var}(\bar{x}_1^*)
+    \mathrm{Var}(\bar{x}_2^*)
+    }}.
+    \]
+
+    代入
+    \[
+    \mathrm{Cov}(\bar{x}_1^*,\bar{x}_2^*)
+    =
+    \frac{\sigma^2}{n},
+    \]
+    以及
+    \[
+    \mathrm{Var}(\bar{x}_1^*)
+    =
+    \mathrm{Var}(\bar{x}_2^*)
+    =
+    \frac{2n-1}{n^2}\sigma^2,
+    \]
+    得
+    \[
+    \mathrm{corr}(\bar{x}_1^*,\bar{x}_2^*)
+    =
+    \frac{\sigma^2/n}{(2n-1)\sigma^2/n^2}
+    =
+    \frac{n}{2n-1}
+    \approx 50\%.
+    \]
+\end{frame}
+
+
+% ================= 第15题 第(2)问 =================
+\begin{frame}
+    \frametitle{p352,15 决策树：第(2)问装袋均值}
+
+    装袋均值 $\bar{x}_{\text{bag}}$ 定义为对所有重抽样样本均值取期望，所以  
+
+
+    \[
+    \begin{aligned}
+    \bar{x}_{\text{bag}} = 
+    E_*(\bar{x}^* \mid x_1,\dots,x_n)
+    &= E_*\left( \frac{1}{n}\sum_{k=1}^n x_{i_k}^* \mid x_1,\dots,x_n \right) \\
+    &= \frac{1}{n}\sum_{k=1}^n E_*(x_{i_k}^* \mid x_1,\dots,x_n) \\
+    &= \frac{1}{n}\sum_{k=1}^n \left( \sum_{j=1}^n x_j \cdot \frac{1}{n} \right) \\
+    &= \frac{1}{n}\sum_{k=1}^n \bar{x} \\
+    &= \bar{x}.
+    \end{aligned}
+    \]
+
+\end{frame}
+
+
+
+
+% ================= 第15题 第(2)问：Var(xbag) =================
+\begin{frame}
+    \frametitle{p352,15 决策树：第(2)问结果}
+
+    因为
+    \[
+    \bar{x}_{\mathrm{bag}}
+    =
+    \bar{x},
+    \]
+    所以
+    \[
+    \mathrm{Var}(\bar{x}_{\mathrm{bag}})
+    =
+    \mathrm{Var}(\bar{x})
+    =
+    \frac{\sigma^2}{n}.
+    \]
+
+    因此第(2)问结果为
+    \[
+    \boxed{
+    \mathrm{Var}(\bar{x}_1^*)
+    =
+    \frac{2n-1}{n^2}\sigma^2
+    }
+    \]
+
+    \[
+    \boxed{
+    \mathrm{Var}(\bar{x}_{\mathrm{bag}})
+    =
+    \frac{\sigma^2}{n}
+    }.
+    \]
+
+    两者相差
+    \[
+    \mathrm{Var}(\bar{x}_1^*)
+    -
+    \mathrm{Var}(\bar{x}_{\mathrm{bag}})
+    =
+    \frac{n-1}{n^2}\sigma^2.
+    \]
+\end{frame}
+
+
+% ================= 第15题 第(3)问：解释相关性 =================
+\begin{frame}
+    \frametitle{p352,15 决策树：第(3)问}
+
+    由第(1)问可知，
+    \[
+    \mathrm{corr}(\bar{x}_1^*,\bar{x}_2^*)
+    =
+    \frac{n}{2n-1}
+    \approx
+    \frac{1}{2}.
+    \]
+
+    这说明两次重抽样样本均值虽然来自两次独立的重抽样，但它们并不是完全无关的。因为两次重抽样都基于同一个原始样本，因此它们都围绕同一个原始样本均值 $\bar{x}$ 波动，
+    所以会产生正相关。         
+
+    \vspace{0.5cm}
+    由第(2)问可知，
+    \[
+    \mathrm{Var}(\bar{x}_1^*)
+    =
+    \frac{2n-1}{n^2}\sigma^2,
+    \qquad
+    \mathrm{Var}(\bar{x}_{\mathrm{bag}})
+    =
+    \frac{\sigma^2}{n}.
+    \]
+
+    显然 $ \mathrm{Var}(\bar{x}_{\mathrm{bag}}) < \mathrm{Var}(\bar{x}_1^*)$，这说明 bagging 可以消除重抽样带来的额外波动。
+
+
+
+\end{frame}
+
+
+
+\end{document}
+
