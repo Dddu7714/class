@@ -1,0 +1,6 @@
+﻿model,best_cv_auc,best_params
+Logistic Regression,0.7977513227513228,"{'clf__C': 0.1, 'clf__penalty': 'l2'}"
+SVM,0.7951058201058201,"{'clf__C': 0.1, 'clf__gamma': 'scale', 'clf__kernel': 'linear'}"
+Random Forest,0.7949074074074074,"{'max_depth': 8, 'min_samples_leaf': 3, 'n_estimators': 300}"
+XGBoost,0.780952380952381,"{'learning_rate': 0.05, 'max_depth': 4, 'n_estimators': 100, 'reg_lambda': 5}"
+GBDT,0.7636904761904763,"{'learning_rate': 0.05, 'max_depth': 3, 'n_estimators': 100}"

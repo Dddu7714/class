@@ -1,0 +1,4 @@
+﻿dataset,samples,default_count,default_rate
+train,600,180,0.3
+validation,200,60,0.3
+test,200,60,0.3
